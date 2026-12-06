@@ -1,4 +1,8 @@
 # Plan: Import Credit Card Invoice
+> Superseded: the feature now parses invoices locally in the browser with a rule-based parser
+> (`lib/parseInvoiceTransaction.ts`). No Gemini call and no server route are involved, so no invoice
+> data leaves the device. The Gemini-based design below is kept only as history.
+
 Implementation plan for the credit card invoice upload feature, with
 automatic extraction of expenses (date, description, amount, and suggested
 category), as validated in previous analysis sessions.

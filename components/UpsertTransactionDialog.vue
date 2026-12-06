@@ -40,7 +40,7 @@ import { DatePicker } from "~/components/ui/date-picker/index.js";
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
-import { watchEffect, ref, onMounted } from "vue";
+import { watch, watchEffect, ref, onMounted } from "vue";
 import { useTransactionsStore } from "~/stores/transactions.js";
 import { useAccountsStore } from "~/stores/accounts.js";
 import { getAccounts } from "~/service/accountService.js";
@@ -107,7 +107,7 @@ const validationSchema = z.object({
 
 type FormSchema = z.infer<typeof validationSchema>;
 
-const { handleSubmit, resetForm, setValues, values } = useForm({
+const { handleSubmit, resetForm, setValues, setFieldValue, values } = useForm({
   validationSchema: toTypedSchema(validationSchema),
   initialValues: {
     amount: 0,
@@ -118,6 +118,23 @@ const { handleSubmit, resetForm, setValues, values } = useForm({
 });
 
 const isSubmitting = ref(false);
+
+// "Today" must be recomputed on every open; the component can stay mounted across midnight.
+watch(
+  () => props.isOpen,
+  (isOpen) => {
+    if (!isOpen || props.transactionId) return;
+    resetForm({
+      values: {
+        amount: 0,
+        isRecurring: false,
+        isBill: false,
+        ...props.defaultValues,
+        date: props.defaultValues?.date ?? new Date(),
+      },
+    });
+  }
+);
 
 watchEffect(() => {
   if (props.transactionId) {
@@ -187,7 +204,10 @@ const onIsRecurringChange = (event: Event, onUpdateModelValue: (value: boolean) 
 };
 
 const onIsBillChange = (event: Event, onUpdateModelValue: (value: boolean) => void) => {
-  onUpdateModelValue((event.target as HTMLInputElement).checked);
+  const checked = (event.target as HTMLInputElement).checked;
+  onUpdateModelValue(checked);
+  // The picker displays today by default; store it so the saved value matches what is shown.
+  if (checked && !values.dueDate) setFieldValue("dueDate", new Date());
 };
 
 const onIsPaidChange = (event: Event, onUpdateModelValue: (value: boolean) => void) => {

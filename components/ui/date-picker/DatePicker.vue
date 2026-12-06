@@ -91,6 +91,7 @@ const formattedDate = computed(() => {
     <PopoverContent class="w-auto p-0" align="start">
       <Calendar
         v-model="internalValue"
+        :default-placeholder="internalValue"
         locale="pt-BR"
         :weekday-format="'short'"
         class="rounded-md border"
