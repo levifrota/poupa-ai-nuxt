@@ -9,7 +9,10 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "e2e": "playwright test",
+    "e2e:public": "playwright test --project=public",
+    "e2e:login": "npx tsx e2e/login.ts"
   },
   "dependencies": {
     "@firebase/app-types": "^0.9.3",
@@ -60,6 +63,8 @@
     "vuefire": "^3.2.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@types/papaparse": "^5.5.2",
     "@vue/test-utils": "^2.4.11",
     "eslint-import-resolver-node": "^0.3.9",

@@ -31,3 +31,6 @@ sa.json
 .trae/
 
 skills-lock.json
+e2e/.auth/
+test-results/
+playwright-report/
