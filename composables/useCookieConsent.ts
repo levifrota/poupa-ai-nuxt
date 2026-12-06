@@ -21,7 +21,41 @@ export interface CookieConsentState {
 }
 
 const STORAGE_KEY = "poupa-ai-cookie-consent";
-const POLICY_VERSION = "1.0.0";
+/** Bump whenever the privacy policy or the cookie categories change: users are asked again. */
+const POLICY_VERSION = "2.0.0";
+
+const FUNCTIONALITY_STORAGE_KEYS = ["poupa-ai:selected-currency", "onboarding-completed"];
+
+function expireCookie(name: string): void {
+  const expired = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+  document.cookie = expired;
+  const parts = location.hostname.split(".");
+  for (let index = 0; index < parts.length - 1; index++) {
+    document.cookie = `${expired}; domain=.${parts.slice(index).join(".")}`;
+  }
+}
+
+/** Removes data stored under the "funcionalidade" category (currency choice, tour state). */
+export function clearFunctionalityStorage(): void {
+  if (typeof window === "undefined") return;
+  FUNCTIONALITY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
+  expireCookie("onboarding-completed");
+}
+
+/** Removes Google Analytics cookies (_ga, _ga_<id>) set before consent was withdrawn. */
+export function clearAnalyticsCookies(): void {
+  if (typeof window === "undefined") return;
+  document.cookie
+    .split(";")
+    .map((cookie) => cookie.split("=")[0].trim())
+    .filter((name) => name === "_ga" || name.startsWith("_ga_") || name === "_gid")
+    .forEach(expireCookie);
+}
+
+function applyWithdrawals(preferences: CookiePreferences): void {
+  if (!preferences.functionality) clearFunctionalityStorage();
+  if (!preferences.analytics) clearAnalyticsCookies();
+}
 
 const DEFAULT_PREFERENCES: CookiePreferences = {
   essential: true,
@@ -43,9 +77,12 @@ function loadState(): CookieConsentState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as CookieConsentState;
-      // Garante que cookies essenciais estejam sempre ativos
-      parsed.preferences.essential = true;
-      return parsed;
+      // A different policy version invalidates the old choice so the user is asked again.
+      if (parsed.policyVersion === POLICY_VERSION) {
+        // Garante que cookies essenciais estejam sempre ativos
+        parsed.preferences.essential = true;
+        return parsed;
+      }
     }
   } catch {
     // localStorage corrompido — trata como sem consentimento
@@ -70,6 +107,7 @@ function persistState(state: CookieConsentState): void {
 
 function emitConsentEvent(preferences: CookiePreferences): void {
   if (typeof window === "undefined") return;
+  applyWithdrawals(preferences);
   window.dispatchEvent(
     new CustomEvent("cookie-consent-changed", { detail: preferences })
   );

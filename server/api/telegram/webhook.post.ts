@@ -7,6 +7,7 @@ import {
   buildTelegramVoiceTransactionPrompt,
   getSaoPauloDateString,
   isExpired,
+  TELEGRAM_PENDING_TTL_MS,
   parseGeminiTransactionJson,
   parseTelegramCallbackData,
   resolveTelegramTransactionDate,
@@ -163,6 +164,20 @@ async function handleTransactionMessage(
     return;
   }
 
+  // Housekeeping: drop this chat's unconfirmed transactions older than the retention limit.
+  const stalePending = await db
+    .collection("telegramPendingTransactions")
+    .where("chatId", "==", chatId)
+    .get();
+  await Promise.all(
+    stalePending.docs
+      .filter((doc) => {
+        const createdAt: Date | undefined = doc.data().createdAt?.toDate?.();
+        return createdAt && isExpired(new Date(createdAt.getTime() + TELEGRAM_PENDING_TTL_MS));
+      })
+      .map((doc) => doc.ref.delete())
+  );
+
   const pendingRef = await db.collection("telegramPendingTransactions").add({
     uid: linkData.uid,
     chatId,
@@ -204,6 +219,12 @@ async function handleCallbackQuery(
     const pending = pendingDoc.data();
 
     if (!pendingDoc.exists || !pending || pending.chatId !== chatId) {
+      return { status: "not-found" as const };
+    }
+
+    const createdAt: Date | undefined = pending.createdAt?.toDate?.();
+    if (createdAt && isExpired(new Date(createdAt.getTime() + TELEGRAM_PENDING_TTL_MS))) {
+      tx.delete(pendingRef);
       return { status: "not-found" as const };
     }
 

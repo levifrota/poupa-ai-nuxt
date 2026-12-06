@@ -130,7 +130,7 @@
         <h3 id="currency-label" class="text-sm font-medium mb-3">Moeda de exibição</h3>
         <Select
           v-model="currencyStore.selectedCurrency"
-          @update:model-value="currencyStore.setCurrency"
+          @update:model-value="handleCurrencyChange"
         >
           <SelectTrigger class="w-full" aria-labelledby="currency-label">
             <SelectValue placeholder="Selecione uma moeda" />
@@ -160,6 +160,8 @@
 
     <TelegramLinkSettings />
 
+    <CookiePreferencesSettings />
+
     <!-- Seção de Ajuda -->
     <div class="bg-card rounded-lg p-4 sm:p-6 shadow-sm">
       <h2 class="text-xl font-semibold mb-4">Ajuda</h2>
@@ -186,7 +188,8 @@ import BudgetSettings from "~/components/BudgetSettings.vue";
 import PendingSharedBudgetInvites from "~/components/PendingSharedBudgetInvites.vue";
 import SharedBudgetsSettings from "~/components/SharedBudgetsSettings.vue";
 import TelegramLinkSettings from "~/components/TelegramLinkSettings.vue";
-import { CURRENCY_OPTIONS } from "~/constants/currencies";
+import CookiePreferencesSettings from "~/components/CookiePreferencesSettings.vue";
+import { CURRENCY_OPTIONS, CurrencyCode } from "~/constants/currencies";
 
 definePageMeta({
   middleware: "auth",
@@ -197,6 +200,13 @@ const fontStore = useFontStore();
 const currencyStore = useCurrencyStore();
 const onboardingStore = useOnboardingStore();
 const router = useRouter();
+
+const handleCurrencyChange = (value: unknown) => {
+  const currency = value as CurrencyCode;
+  currencyStore.setCurrency(currency);
+  // Rates come from a third-party API, so they are only requested for foreign currencies.
+  if (currency !== CurrencyCode.BRL) currencyStore.loadRates();
+};
 
 const handleRestartOnboarding = () => {
   onboardingStore.resetOnboarding();

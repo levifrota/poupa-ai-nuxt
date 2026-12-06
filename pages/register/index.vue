@@ -110,6 +110,12 @@
           <Icon name="logos:google-icon" class="mr-2" />
           Google
         </button>
+        <p class="text-center text-xs text-muted-foreground">
+          Ao continuar com o Google, você concorda com os
+          <NuxtLink to="/termos" target="_blank" class="font-medium text-primary underline underline-offset-2">Termos de Uso</NuxtLink>
+          e a
+          <NuxtLink to="/privacidade" target="_blank" class="font-medium text-primary underline underline-offset-2">Política de Privacidade</NuxtLink>.
+        </p>
 
         <p class="text-center text-sm">
           Já tem uma conta?

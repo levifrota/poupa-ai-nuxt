@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { useCurrencyStore } from "~/stores/currency";
+import { useCookieConsent } from "~/composables/useCookieConsent";
 import { CurrencyCode } from "~/constants/currencies";
 
 describe("useCurrencyStore", () => {
@@ -48,5 +49,26 @@ describe("useCurrencyStore", () => {
     expect(store.isLoadingRates).toBe(false);
     store.setLoadingRates(true);
     expect(store.isLoadingRates).toBe(true);
+  });
+
+  it("only remembers the currency when functionality cookies are allowed", () => {
+    const consent = useCookieConsent();
+
+    consent.rejectNonEssential();
+    useCurrencyStore().setCurrency(CurrencyCode.EUR);
+    expect(window.localStorage.getItem("poupa-ai:selected-currency")).toBeNull();
+
+    consent.acceptAll();
+    useCurrencyStore().setCurrency(CurrencyCode.EUR);
+    expect(window.localStorage.getItem("poupa-ai:selected-currency")).toBe(CurrencyCode.EUR);
+  });
+
+  it("erases the remembered currency when consent is withdrawn", () => {
+    const consent = useCookieConsent();
+    consent.acceptAll();
+    useCurrencyStore().setCurrency(CurrencyCode.USD);
+
+    consent.savePreferences({ analytics: true, functionality: false });
+    expect(window.localStorage.getItem("poupa-ai:selected-currency")).toBeNull();
   });
 });

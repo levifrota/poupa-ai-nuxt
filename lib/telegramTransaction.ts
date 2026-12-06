@@ -16,6 +16,8 @@ export interface ParsedTelegramTransaction {
 const LINK_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem O/0/I/1 (ambíguos)
 export const TELEGRAM_LINK_CODE_LENGTH = 8;
 export const TELEGRAM_LINK_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutos
+/** Unconfirmed transactions are discarded after this time (privacy policy: 24 horas). */
+export const TELEGRAM_PENDING_TTL_MS = 24 * 60 * 60 * 1000;
 
 export const TELEGRAM_CONFIRM_CALLBACK_PREFIX = "tgc:";
 export const TELEGRAM_CANCEL_CALLBACK_PREFIX = "tgx:";
