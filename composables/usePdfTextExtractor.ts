@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { MAX_INVOICE_PAGES } from "~/lib/parseInvoiceTransaction.js";
 
 function isPasswordException(err: unknown): boolean {
   return !!err && typeof err === "object" && (err as { name?: string }).name === "PasswordException";
@@ -29,15 +30,29 @@ export function usePdfTextExtractor() {
 
   async function extractPages(data: ArrayBuffer, password?: string): Promise<string[]> {
     const pdfjsLib = await loadPdfJs();
-    const pdf = await pdfjsLib.getDocument({ data, password }).promise;
+    // pdf.js may transfer (detach) the buffer to its worker; pass a copy so a
+    // password retry can reuse the original bytes.
+    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(data.slice(0)), password });
 
-    const pages: string[] = [];
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-      const page = await pdf.getPage(pageNumber);
-      const content = await page.getTextContent();
-      pages.push(reconstructPageText(content.items));
+    try {
+      const pdf = await loadingTask.promise;
+      const pages: string[] = [];
+      const pageLimit = Math.min(pdf.numPages, MAX_INVOICE_PAGES);
+
+      for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        try {
+          const content = await page.getTextContent();
+          pages.push(reconstructPageText(content.items));
+        } finally {
+          page.cleanup();
+        }
+      }
+      return pages;
+    } finally {
+      // Frees the worker, parsed document and decoded fonts even on errors.
+      await loadingTask.destroy();
     }
-    return pages;
   }
 
   /**

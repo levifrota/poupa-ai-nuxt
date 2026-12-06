@@ -10,9 +10,11 @@ import {
   where,
   orderBy,
   Timestamp,
+  writeBatch,
 } from "firebase/firestore";
 import type { RecurrenceFrequency, Transaction } from "~/constants/transactions.js";
 import { calculateNextOccurrenceDate } from "~/lib/recurrence.js";
+import { removeUndefined } from "~/lib/utils.js";
 
 export interface TransactionInput {
   name: string;
@@ -28,7 +30,48 @@ export interface TransactionInput {
   isBill?: boolean;
   dueDate?: Date;
   isPaid?: boolean;
+  accountId?: string;
 }
+
+/** Firestore allows at most 500 writes per batch. */
+export const FIRESTORE_BATCH_LIMIT = 500;
+
+/**
+ * Saves many transactions using atomic batches of up to 500. Returns how many were
+ * saved before a failure so callers can report partial imports honestly.
+ */
+export const addTransactionsBatch = async (
+  userId: string,
+  transactions: TransactionInput[]
+): Promise<{ saved: number; failed: boolean }> => {
+  let saved = 0;
+
+  for (let index = 0; index < transactions.length; index += FIRESTORE_BATCH_LIMIT) {
+    const chunk = transactions.slice(index, index + FIRESTORE_BATCH_LIMIT);
+    const batch = writeBatch(db());
+    const now = Timestamp.now();
+
+    for (const data of chunk) {
+      const ref = doc(collection(db(), "users", userId, "transactions"));
+      batch.set(ref, {
+        ...removeUndefined(data),
+        date: Timestamp.fromDate(data.date),
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    try {
+      await batch.commit();
+      saved += chunk.length;
+    } catch (error) {
+      console.error("Erro ao salvar lote de transações:", error);
+      return { saved, failed: true };
+    }
+  }
+
+  return { saved, failed: false };
+};
 
 /**
  * Adiciona uma nova transação ao Firestore

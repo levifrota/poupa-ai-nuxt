@@ -1,131 +1,109 @@
 import { describe, it, expect } from "vitest";
 import { TransactionCategory } from "~/constants/transactions";
 import {
-  filterInvoiceLines,
-  parseGeminiInvoiceTransactionsJson,
+  categorizeInvoiceDescription,
+  parseInvoiceAmount,
+  parseInvoiceText,
 } from "~/lib/parseInvoiceTransaction";
 
-describe("filterInvoiceLines", () => {
-  it("keeps lines that look like a transaction (DD/MM DESCRIPTION AMOUNT)", () => {
-    const raw = "15/08 UBER * TRIP 45,90\n20/08/2026 SUPERMERCADO 120.50";
-    const result = filterInvoiceLines(raw);
-    expect(result).toBe("15/08 UBER * TRIP 45,90\n20/08/2026 SUPERMERCADO 120.50");
-  });
+const REFERENCE = new Date(2026, 7, 28); // 28 Aug 2026
 
-  it("strips lines containing a CPF", () => {
-    const raw = "15/08 COMPRA 45,90\nCPF: 123.456.789-00";
-    expect(filterInvoiceLines(raw)).toBe("15/08 COMPRA 45,90");
-  });
-
-  it("strips lines containing a masked card number", () => {
-    const raw = "15/08 COMPRA 45,90\nCartão final 1234.5678.9012.3456";
-    expect(filterInvoiceLines(raw)).toBe("15/08 COMPRA 45,90");
-  });
-
-  it("strips lines with sensitive keywords (address, cardholder name)", () => {
-    const raw =
-      "15/08 COMPRA 45,90\nTitular: João da Silva\nEndereço: Rua das Flores, 123\nCEP 01234-000";
-    expect(filterInvoiceLines(raw)).toBe("15/08 COMPRA 45,90");
-  });
-
-  it("strips blank lines and non-transaction lines (totals, headers)", () => {
-    const raw = "15/08 COMPRA 45,90\n\nTotal da fatura: R$ 500,00\nVencimento: 10/09";
-    expect(filterInvoiceLines(raw)).toBe("15/08 COMPRA 45,90");
-  });
-
-  it("returns an empty string when nothing survives filtering", () => {
-    expect(filterInvoiceLines("CPF: 123.456.789-00\nTotal: 500,00")).toBe("");
-  });
-
-  it("keeps lines with a leading bullet/prefix before the date", () => {
-    const raw = "- 15/08 UBER 45,90\n* 20/08 IFOOD 32,00";
-    expect(filterInvoiceLines(raw)).toBe("- 15/08 UBER 45,90\n* 20/08 IFOOD 32,00");
-  });
-
-  it("keeps lines with a trailing installment counter after the amount", () => {
-    const raw = "15/08 NETFLIX 39,90 01/12";
-    expect(filterInvoiceLines(raw)).toBe("15/08 NETFLIX 39,90 01/12");
-  });
-
-  it("keeps lines with an R$ currency symbol before the amount", () => {
-    const raw = "15/08 COMPRA R$ 45,90\n20/08 COMPRA R$45,90";
-    expect(filterInvoiceLines(raw)).toBe("15/08 COMPRA R$ 45,90\n20/08 COMPRA R$45,90");
+describe("parseInvoiceAmount", () => {
+  it("parses pt-BR and dot-decimal amounts", () => {
+    expect(parseInvoiceAmount("45,90")).toBe(45.9);
+    expect(parseInvoiceAmount("1.234,56")).toBe(1234.56);
+    expect(parseInvoiceAmount("120.50")).toBe(120.5);
   });
 });
 
-describe("parseGeminiInvoiceTransactionsJson", () => {
-  it("parses a valid array of transactions", () => {
-    const raw = JSON.stringify({
-      transactions: [
-        { name: "Uber", amount: 45.9, date: "2026-08-15", category: TransactionCategory.TRANSPORTATION },
-        { name: "Mercado", amount: 120.5, date: "2026-08-20", category: TransactionCategory.FOOD },
-      ],
-    });
+describe("parseInvoiceText", () => {
+  it("parses DD/MM lines using the reference year", () => {
+    const { transactions } = parseInvoiceText("15/08 UBER * TRIP 45,90", REFERENCE);
+    expect(transactions).toEqual([
+      {
+        name: "UBER * TRIP",
+        amount: 45.9,
+        date: "2026-08-15",
+        category: TransactionCategory.TRANSPORTATION,
+      },
+    ]);
+  });
 
-    expect(parseGeminiInvoiceTransactionsJson(raw)).toEqual({
-      transactions: [
-        { name: "Uber", amount: 45.9, date: "2026-08-15", category: TransactionCategory.TRANSPORTATION },
-        { name: "Mercado", amount: 120.5, date: "2026-08-20", category: TransactionCategory.FOOD },
-      ],
-      invalidCount: 0,
+  it("keeps an explicit year and supports R$ and bullets", () => {
+    const { transactions } = parseInvoiceText("- 20/08/2025 SUPERMERCADO R$ 1.120,50", REFERENCE);
+    expect(transactions[0]).toMatchObject({ date: "2025-08-20", amount: 1120.5 });
+  });
+
+  it("parses Nubank-style 'DD MON' lines and strips the card mask", () => {
+    const { transactions } = parseInvoiceText("05 AGO •••• 1234 Padaria Pão Quente R$ 12,30", REFERENCE);
+    expect(transactions[0]).toMatchObject({
+      name: "Padaria Pão Quente",
+      date: "2026-08-05",
+      category: TransactionCategory.FOOD,
     });
   });
 
-  it("strips a markdown json fence before parsing", () => {
-    const raw = `\`\`\`json\n${JSON.stringify({
-      transactions: [{ name: "Uber", amount: 45.9, date: "2026-08-15", category: TransactionCategory.TRANSPORTATION }],
-    })}\n\`\`\``;
-
-    expect(parseGeminiInvoiceTransactionsJson(raw).transactions).toHaveLength(1);
+  it("rolls late-year dates back when the invoice is in January", () => {
+    const { transactions } = parseInvoiceText("20/12 LOJA 10,00", new Date(2027, 0, 10));
+    expect(transactions[0].date).toBe("2026-12-20");
   });
 
-  it("counts invalid items instead of throwing", () => {
-    const raw = JSON.stringify({
-      transactions: [
-        { name: "Uber", amount: 45.9, date: "2026-08-15", category: TransactionCategory.TRANSPORTATION },
-        { name: "", amount: 10, date: "2026-08-15", category: TransactionCategory.FOOD },
-        { name: "Sem valor", amount: -5, date: "2026-08-15", category: TransactionCategory.FOOD },
-        { name: "Data inválida", amount: 10, date: "15/08/2026", category: TransactionCategory.FOOD },
-      ],
-    });
-
-    expect(parseGeminiInvoiceTransactionsJson(raw)).toEqual({
-      transactions: [
-        { name: "Uber", amount: 45.9, date: "2026-08-15", category: TransactionCategory.TRANSPORTATION },
-      ],
-      invalidCount: 3,
-    });
-  });
-
-  it("falls back to OTHER when the category is missing or invalid", () => {
-    const raw = JSON.stringify({
-      transactions: [
-        { name: "Uber", amount: 45.9, date: "2026-08-15", category: "NOT_A_REAL_CATEGORY" },
-        { name: "Sem categoria", amount: 10, date: "2026-08-15" },
-      ],
-    });
-
-    const result = parseGeminiInvoiceTransactionsJson(raw);
-    expect(result.transactions).toHaveLength(2);
-    expect(result.transactions[0]?.category).toBe(TransactionCategory.OTHER);
-    expect(result.transactions[1]?.category).toBe(TransactionCategory.OTHER);
-  });
-
-  it("returns an empty list when transactions is missing or not an array", () => {
-    expect(parseGeminiInvoiceTransactionsJson(JSON.stringify({}))).toEqual({
-      transactions: [],
-      invalidCount: 0,
-    });
-  });
-
-  it("throws the error message reported by Gemini", () => {
-    const raw = JSON.stringify({ error: "Não foi possível processar a fatura" });
-    expect(() => parseGeminiInvoiceTransactionsJson(raw)).toThrow(
-      "Não foi possível processar a fatura"
+  it("formats installments from either position", () => {
+    const { transactions } = parseInvoiceText(
+      "15/08 NETFLIX 39,90 01/12\n16/08 LOJA X PARC 02/10 100,00",
+      REFERENCE
     );
+    expect(transactions.map((t) => t.name)).toEqual(["NETFLIX (1/12)", "LOJA X (2/10)"]);
   });
 
-  it("throws a friendly error when the response isn't valid JSON", () => {
-    expect(() => parseGeminiInvoiceTransactionsJson("not json at all")).toThrow(/entender/);
+  it("ignores credits, payments and totals", () => {
+    const result = parseInvoiceText(
+      "10/08 PAGAMENTO RECEBIDO 500,00\n11/08 ESTORNO LOJA 20,00\n12/08 DEVOLUCAO 15,00-\n13/08 COMPRA 9,90",
+      REFERENCE
+    );
+    expect(result.transactions).toHaveLength(1);
+    expect(result.ignoredCount).toBe(3);
+  });
+
+  it("drops lines with CPF, card numbers and personal-data keywords", () => {
+    const result = parseInvoiceText(
+      "15/08 COMPRA 45,90\n15/08 CPF 123.456.789-00 10,00\n15/08 CARTAO 1234 5678 9012 3456 10,00\n15/08 TITULAR JOAO 10,00\n15/08 CPF 12345678900 10,00",
+      REFERENCE
+    );
+    expect(result.transactions).toHaveLength(1);
+  });
+
+  it("counts impossible dates as invalid", () => {
+    const result = parseInvoiceText("31/02 COMPRA 45,90", REFERENCE);
+    expect(result.transactions).toHaveLength(0);
+    expect(result.invalidCount).toBe(1);
+  });
+
+  it("ignores non-transaction lines", () => {
+    const result = parseInvoiceText("Vencimento: 10/09\nTotal da fatura R$ 500,00\n\nPágina 1", REFERENCE);
+    expect(result.transactions).toHaveLength(0);
+  });
+
+  it("falls back to OTHER for unknown merchants", () => {
+    expect(categorizeInvoiceDescription("XYZ COMERCIO LTDA")).toBe(TransactionCategory.OTHER);
+  });
+});
+
+describe("parseInvoiceText resource limits", () => {
+  it("handles a 50-page invoice quickly", () => {
+    const line = "15/08 SUPERMERCADO EXEMPLO LTDA 123,45\n";
+    const text = line.repeat(4000);
+    const started = performance.now();
+    const result = parseInvoiceText(text, REFERENCE);
+    expect(result.transactions.length).toBe(4000);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
+  it("caps lines processed and survives hostile long lines", () => {
+    const hostile = `15/08 ${"A ".repeat(50000)}1,2\n`;
+    const started = performance.now();
+    const result = parseInvoiceText(hostile.repeat(10) + "15/08 OK 1,00\n".repeat(6000), REFERENCE);
+    expect(result.transactions.length).toBeLessThanOrEqual(5000);
+    expect(performance.now() - started).toBeLessThan(1500);
   });
 });

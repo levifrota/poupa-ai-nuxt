@@ -35,8 +35,8 @@ import {
   TransactionType,
   TransactionPaymentMethod,
 } from "~/constants/transactions.js";
-import { filterInvoiceLines, type ParsedInvoiceTransaction } from "~/lib/parseInvoiceTransaction.js";
-import { addTransaction } from "~/service/transactionService.js";
+import { MAX_INVOICE_FILE_BYTES, parseInvoiceText } from "~/lib/parseInvoiceTransaction.js";
+import { addTransactionsBatch } from "~/service/transactionService.js";
 
 interface EditableInvoiceRow {
   key: string;
@@ -58,6 +58,7 @@ const user = useCurrentUser();
 const step = ref<"select" | "password" | "review">("select");
 const rows = ref<EditableInvoiceRow[]>([]);
 const errorMessage = ref<string | null>(null);
+const noticeMessage = ref<string | null>(null);
 const passwordInput = ref("");
 const isProcessing = ref(false);
 const isImporting = ref(false);
@@ -80,6 +81,7 @@ function resetAll() {
   step.value = "select";
   rows.value = [];
   errorMessage.value = null;
+  noticeMessage.value = null;
   passwordInput.value = "";
   isProcessing.value = false;
   isImporting.value = false;
@@ -97,36 +99,15 @@ function handleCancel() {
 }
 
 async function processPages(pages: string[]) {
-  const rawText = pages.join("\n");
-  const filteredText = filterInvoiceLines(rawText);
-
-  if (!filteredText.trim()) {
-    errorMessage.value = "Não encontramos lançamentos reconhecíveis nessa fatura.";
-    step.value = "select";
-    return;
-  }
-
   isProcessing.value = true;
   errorMessage.value = null;
+  noticeMessage.value = null;
 
   try {
-    const token = await user.value?.getIdToken();
-    if (!token) {
-      errorMessage.value = "Usuário não autenticado.";
-      step.value = "select";
-      return;
-    }
+    // Everything stays in the browser: no invoice text is sent to any server.
+    const result = parseInvoiceText(pages.join("\n"));
 
-    const response = await $fetch<{
-      transactions: ParsedInvoiceTransaction[];
-      invalidCount: number;
-    }>("/api/invoices/parse", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: { text: filteredText },
-    });
-
-    rows.value = response.transactions.map((transaction, index) => ({
+    rows.value = result.transactions.map((transaction, index) => ({
       key: `${index}-${transaction.name}`,
       name: transaction.name,
       amount: transaction.amount,
@@ -136,14 +117,19 @@ async function processPages(pages: string[]) {
     }));
 
     if (rows.value.length === 0) {
-      errorMessage.value = "Não conseguimos identificar lançamentos nessa fatura.";
+      errorMessage.value = "Não encontramos lançamentos reconhecíveis nessa fatura.";
       step.value = "select";
       return;
     }
 
+    const skipped = result.invalidCount + result.ignoredCount;
+    if (skipped > 0) {
+      noticeMessage.value = `${skipped} linha(s) foram ignoradas (pagamentos, estornos, totais ou linhas ilegíveis). Confira se nada importante ficou de fora.`;
+    }
+
     step.value = "review";
   } catch (err) {
-    console.error("Erro ao processar fatura:", err);
+    console.error("Erro ao processar fatura:", err instanceof Error ? err.message : err);
     errorMessage.value = "Erro ao processar a fatura. Tente novamente.";
     step.value = "select";
   } finally {
@@ -158,6 +144,12 @@ async function handleFileChange(event: Event) {
   if (!file) return;
 
   errorMessage.value = null;
+
+  if (file.size > MAX_INVOICE_FILE_BYTES) {
+    errorMessage.value = "O PDF é grande demais. O limite é de 10 MB.";
+    return;
+  }
+
   const pages = await extractText(file);
 
   if (needsPassword.value) {
@@ -203,15 +195,22 @@ async function handleConfirmImport() {
 
   try {
     const userId = user.value.uid;
-    for (const row of selectedRows) {
-      await addTransaction(userId, {
+    const result = await addTransactionsBatch(
+      userId,
+      selectedRows.map((row) => ({
         name: row.name,
         amount: row.amount,
         type: TransactionType.EXPENSE,
         category: row.category,
         paymentMethod: TransactionPaymentMethod.CREDIT_CARD,
         date: row.date,
-      });
+      }))
+    );
+
+    if (result.failed) {
+      errorMessage.value = `Foram salvas ${result.saved} de ${selectedRows.length} transações antes de um erro. Revise a lista de transações antes de tentar novamente.`;
+      if (result.saved > 0) emits("imported");
+      return;
     }
 
     emits("imported");
@@ -232,15 +231,18 @@ async function handleConfirmImport() {
       <DialogHeader>
         <DialogTitle>Importar fatura de cartão de crédito</DialogTitle>
         <DialogDescription>
-          Envie o PDF da fatura para extrair os lançamentos automaticamente. O arquivo original
-          nunca é enviado ou armazenado — apenas o texto das linhas de lançamento é analisado por
-          IA, e você revisa tudo antes de confirmar.
+          Envie o PDF da fatura para extrair os lançamentos. Tudo é processado no seu
+          navegador: o arquivo e o texto da fatura não são enviados nem armazenados em nenhum
+          servidor, e você revisa tudo antes de confirmar.
         </DialogDescription>
       </DialogHeader>
 
       <div v-if="errorMessage" role="alert" class="text-sm text-red-500">
         {{ errorMessage }}
       </div>
+      <output v-if="noticeMessage" class="block text-sm text-muted-foreground">
+        {{ noticeMessage }}
+      </output>
 
       <div v-if="step === 'select'" class="space-y-4">
         <label class="block" for="invoice-file-input">
@@ -257,7 +259,7 @@ async function handleConfirmImport() {
         </label>
 
         <output v-if="isExtracting || isProcessing" class="block text-sm text-muted-foreground">
-          {{ isExtracting ? "Lendo o PDF..." : "Analisando lançamentos com IA..." }}
+          {{ isExtracting ? "Lendo o PDF..." : "Identificando lançamentos..." }}
         </output>
       </div>
 
