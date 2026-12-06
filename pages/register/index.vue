@@ -125,13 +125,7 @@
         </p>
       </div>
     </div>
-    <div class="hidden bg-muted lg:block">
-      <img
-        src="/login.png"
-        alt="Imagem de um celular com um gráfico de finanças"
-        class="h-screen w-full object-cover"
-      />
-    </div>
+    <AuthAside />
   </div>
 </template>
 

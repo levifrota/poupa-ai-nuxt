@@ -59,12 +59,22 @@ Defined in `constants/transactions.ts`, `accounts.ts`, `currencies.ts`, `subscri
 
 ## Accessibility contract (do not regress)
 
-- Themes: dark (default), light, colorblind, protanopia, deuteranopia, tritanopia, high-contrast. Chart colors are defined per theme. Never rely on color alone: keep the sign, a word or an icon.
-- Fonts: default, OpenDyslexic, Arial; sizes small/medium/large (`app/assets/css/fonts.css`).
+- Themes: dark (default), light, colorblind, protanopia, deuteranopia, tritanopia, high-contrast. Chart colors are defined per theme (`lib/chartPalettes.ts`). Never rely on color alone: keep the sign, a word or an icon.
+- Fonts: default (Atkinson Hyperlegible Next, self-hosted via `@fontsource-variable/atkinson-hyperlegible-next`, so no request goes to Google Fonts), OpenDyslexic, Arial; sizes small/medium/large (`app/assets/css/fonts.css`).
 - Lists use `<div role="list">/<div role="listitem">` with an `aria-label` (repo convention); `get_errors` flags these as advisories but ESLint passes. A real landmark with a native equivalent (`<section aria-label>`) should be the native element.
 - Table rows dispatch `window` CustomEvents `edit-transaction` and `delete-transaction` with `{ detail: { transaction } }`; the page listens on `window`. Do not replace this with emit/v-model.
 - Skip link and focusable `main` landmark live in `layouts/default.vue`. Dialogs must trap and restore focus. Respect `prefers-reduced-motion`.
 - Errors that can happen on fetch must be visible (`role="alert"`), not only `console.error`.
+
+## Brand and UI structure
+
+- Logo: `components/BrandLogo.vue` (coin with a cut-out "p", inline SVG using `currentColor`, wordmark is real text). PWA icons are generated from `public/icon.svg` (`rsvg-convert`). Do not reintroduce per-theme logo files.
+- Accent: teal `--primary` is overridden only for `.light` and `.dark` at the end of `tailwind.css`; the accessibility themes keep their own palettes. Keep text contrast >= 4.5:1 and UI/focus >= 3:1 in every theme.
+- Touch targets are at least 44px (`min-h-11`). Use semantic tokens (`bg-card`, `text-muted-foreground`), never per-theme hardcoded colors.
+- Dashboard (`pages/(home)/index.vue`): `SummaryCards` (period result with a comparison to the previous period via `lib/spendingTrend.ts`), `SpendingTrendChart` (bars by day/week/month plus a "Ver como tabela" alternative), `ExpensesPerCategory`, reminders, `LastTransactions`, accounts, goals. "Resultado do período" is the period net, not an account balance.
+- Transactions (`pages/transactions`, `components/transactions/*`): filters and day grouping come from `lib/transactionFilters.ts`; table headers are sortable with `aria-sort`; list shows 50 at a time; CSV export respects the active filters.
+- `UpsertTransactionDialog`: type, amount, name and category up front; everything else under "Mais opções". Zod validation lives in the component; errors appear inline (no `alert()`). Category and payment method are remembered for the session only.
+- Settings: single page with anchor sections; budgets are saved explicitly with a button.
 
 ## Privacy and compliance (LGPD)
 
@@ -78,7 +88,7 @@ Defined in `constants/transactions.ts`, `accounts.ts`, `currencies.ts`, `subscri
 - Do not add `@pinia/testing` (needs pinia 4; repo is on 3). Use `setActivePinia(createPinia())`.
 - Keep all imports at the top of test files (`import/first`); `vi.mock` is hoisted anyway. Use `vi.hoisted` for classes used inside mock factories.
 - Server routes and browser-API composables have no unit tests by convention; keep logic in pure `lib` helpers.
-- E2E (Playwright, system Chromium) lives in `e2e/` when present. Authenticated specs need a saved login state; never commit credentials or `e2e/.auth/`.
+- E2E (Playwright with system Chromium, `playwright.config.ts`, specs in `e2e/`): `npm run e2e:public` runs the public pages (responsive widths 320/375/768/1280, axe WCAG 2.2 A/AA, cookie banner). Authenticated flows (`e2e/app.spec.ts`: dashboard, create/edit/delete a transaction, date picker, filters, CSV import, settings, onboarding at four widths) need a saved session: run `npm run e2e:login` once, sign in with a DEDICATED TEST ACCOUNT in the opened window, then `npm run e2e`. The session file `e2e/.auth/state.json` is git-ignored; never commit or share it. Unit tests (`vitest`) only include `tests/**/*.test.ts`.
 
 ## Gotchas
 
