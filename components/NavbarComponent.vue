@@ -1,72 +1,48 @@
 <script setup lang="ts">
-import { useRouter } from "vue-router";
 import { handleLogout } from "../app/_data/global.js";
 
-const themeStore = useThemeStore();
-const route = useRoute();
 const router = useRouter();
-
 const isDialogOpen = ref(false);
 
-const linkClasses = (href: string) => {
-  return route.path === href ? "font-bold text-primary" : "text-muted-foreground";
-};
+// The aria-labels are targeted by the onboarding tour; keep them stable.
+const links = [
+  { to: "/", label: "Painel", name: "Navegar para o Painel" },
+  { to: "/transactions", label: "Transações", name: "Navegar para Transações" },
+  { to: "/settings", label: "Configurações", name: "Navegar para Configurações" },
+];
 </script>
 
 <template>
-  <nav class="flex justify-between border-b border-solid px-8 py-4">
-    <div class="flex w-[100%] flex-row justify-center gap-10 md:w-auto md:items-center">
-      <NuxtImg
-        v-if="themeStore.theme === 'dark' || themeStore.theme === 'high-contrast'"
-        class="self-center md:self-auto"
-        src="./logo.svg"
-        width="173"
-        height="39"
-        alt="Poupa Aí"
-      />
-      <NuxtImg
-        v-else-if="themeStore.theme === 'deuteranopia'"
-        src="./logo-deuteranopia.svg"
-        width="173"
-        height="39"
-        alt="Poupa Aí"
-      />
-      <NuxtImg
-        v-else
-        class="self-center md:self-auto"
-        src="./logo-light.svg"
-        width="173"
-        height="39"
-        alt="Poupa Aí"
-      />
-      <div class="hidden gap-6 md:flex">
-        <NuxtLink to="/" :class="linkClasses('/')" aria-label="Navegar para o Painel">
-          Painel
+  <header class="border-b bg-background">
+    <nav
+      aria-label="Navegação do site"
+      class="mx-auto flex max-w-7xl items-center justify-center px-4 py-3 md:justify-between md:px-8"
+    >
+      <div class="flex items-center gap-8">
+        <NuxtLink to="/" class="rounded-md" aria-label="Poupa.ai, ir para o Painel">
+          <BrandLogo />
         </NuxtLink>
-        <NuxtLink
-          to="/transactions"
-          :class="linkClasses('/transactions')"
-          aria-label="Navegar para Transações"
-        >
-          Transações
-        </NuxtLink>
-        <NuxtLink
-          to="/settings"
-          :class="linkClasses('/settings')"
-          aria-label="Navegar para Configurações"
-        >
-          Configurações
-        </NuxtLink>
+
+        <div class="hidden items-center gap-1 md:flex">
+          <NuxtLink
+            v-for="link in links"
+            :key="link.to"
+            :to="link.to"
+            :aria-label="link.name"
+            class="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-secondary aria-[current=page]:font-bold aria-[current=page]:text-foreground"
+          >
+            {{ link.label }}
+          </NuxtLink>
+        </div>
       </div>
-    </div>
-    <div class="hidden md:block">
-      <div class="text-primary">
+
+      <div class="hidden md:block">
         <Menubar>
           <MenubarMenu>
-            <MenubarTrigger aria-label="Menu do usuário">
-              <Icon name="lucide:user" />
+            <MenubarTrigger aria-label="Menu do usuário" class="min-h-11 min-w-11 justify-center">
+              <Icon name="lucide:user" aria-hidden="true" />
             </MenubarTrigger>
-            <MenubarContent>
+            <MenubarContent align="end">
               <MenubarItem @click="isDialogOpen = true">
                 <Icon name="lucide:user" class="mr-2" />
                 Gerenciar Perfil
@@ -80,8 +56,8 @@ const linkClasses = (href: string) => {
           </MenubarMenu>
         </Menubar>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
   <UserButton v-model:is-open="isDialogOpen" />
 </template>

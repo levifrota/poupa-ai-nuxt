@@ -1,7 +1,7 @@
 <template>
-  <ScrollArea class="col-span-2 h-full rounded-md border p-6">
-    <CardHeader class="text-center">
-      <CardTitle>Gastos por Categoria</CardTitle>
+  <ScrollArea class="rounded-xl border bg-card p-4 sm:p-6">
+    <CardHeader class="px-0 pt-0">
+      <CardTitle>Gastos por categoria</CardTitle>
     </CardHeader>
 
     <div

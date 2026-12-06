@@ -28,7 +28,7 @@ const handleGoHome = () => clearError({ redirect: "/" });
   <div
     class="flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center"
   >
-    <img src="/logo.svg" alt="Poupa.ai" class="w-40" />
+    <BrandLogo size="lg" />
 
     <div class="space-y-2">
       <p class="text-6xl font-bold text-primary">{{ error.statusCode }}</p>

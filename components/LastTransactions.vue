@@ -37,7 +37,7 @@ const { formatCurrency } = useFormatCurrency();
 </script>
 
 <template>
-  <ScrollArea class="rounded-md border p-3.5">
+  <ScrollArea class="rounded-xl border bg-card p-3.5 sm:p-5">
     <CardHeader class="flex flex-row items-center justify-between">
       <CardTitle class="font-bold">Últimas Transações</CardTitle>
       <Button variant="outline" class="rounded-full" as-child>

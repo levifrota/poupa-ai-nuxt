@@ -111,7 +111,7 @@ watch(goals, notifyGoalDeadlines, { deep: true });
 </script>
 
 <template>
-  <ScrollArea class="col-span-2 h-full rounded-md border p-6">
+  <ScrollArea class="rounded-xl border bg-card p-4 sm:p-6">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-semibold">Metas de Economia</h2>
       <Button size="sm" @click="openNewGoalDialog">Nova meta</Button>

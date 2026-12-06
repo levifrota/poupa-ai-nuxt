@@ -98,7 +98,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     description: "Acompanhe seu saldo, receitas, despesas e investimentos em tempo real.",
     icon: "lucide:wallet",
     route: "/",
-    targetSelector: '[aria-label*="Saldo"]',
+    targetSelector: '[aria-label*="Resultado do período"]',
     position: "bottom",
     tips: [
       "Veja seu saldo atual",
@@ -136,15 +136,15 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   },
   {
     title: "Gráficos e Análises",
-    description: "Visualize a distribuição dos seus gastos por categoria e tipo.",
-    icon: "lucide:pie-chart",
+    description: "Veja como seus gastos evoluíram ao longo do período e para onde o dinheiro foi.",
+    icon: "lucide:chart-column",
     route: "/",
-    targetSelector: '[aria-label="Gráfico de pizza da distribuição de transações"]',
+    targetSelector: '[aria-label="Gráfico de gastos ao longo do período"]',
     position: "right",
     tips: [
-      "Veja gastos por categoria",
-      "Analise porcentagens",
-      "Identifique padrões de consumo",
+      "Barras por dia, semana ou mês, conforme o período",
+      "Use \"Ver como tabela\" para ler os valores exatos",
+      "Compare com o período anterior nos cartões do resumo",
     ],
   },
   {

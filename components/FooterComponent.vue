@@ -1,51 +1,46 @@
+<script setup lang="ts">
+import { handleLogout } from "../app/_data/global.js";
+
+const router = useRouter();
+const isDialogOpen = ref(false);
+
+// The aria-labels are targeted by the onboarding tour; the visible text is part of each name.
+const items = [
+  { to: "/", label: "Painel", name: "Navegar para o Painel", icon: "lucide:layout-dashboard" },
+  { to: "/transactions", label: "Transações", name: "Navegar para Transações", icon: "lucide:arrow-left-right" },
+  { to: "/settings", label: "Configurações", name: "Navegar para Configurações", icon: "lucide:settings" },
+];
+
+const itemClasses =
+  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-muted-foreground outline-offset-[-3px] aria-[current=page]:font-bold aria-[current=page]:text-primary aria-[current=page]:after:absolute aria-[current=page]:after:top-0 aria-[current=page]:after:h-1 aria-[current=page]:after:w-10 aria-[current=page]:after:rounded-b aria-[current=page]:after:bg-primary";
+</script>
+
 <template>
-  <Menubar
-    :class="[
-      'sticky bottom-0 flex w-full h-13 rounded-none justify-around md:hidden p-3',
-      background,
-    ]"
+  <nav
     aria-label="Navegação principal"
+    class="sticky bottom-0 z-40 grid grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
   >
-    <MenubarMenu>
-      <MenubarTrigger class="flex justify-center align-center">
-        <NuxtLink
-          to="/"
-          :class="[linkClasses('/'), 'flex']"
-          aria-label="Navegar para o Painel"
-        >
-          <Icon name="lucide:layout-dashboard" :class="[iconClasses, iconSize]" />
-        </NuxtLink>
-      </MenubarTrigger>
-    </MenubarMenu>
+    <NuxtLink
+      v-for="item in items"
+      :key="item.to"
+      :to="item.to"
+      :aria-label="item.name"
+      :class="itemClasses"
+    >
+      <Icon :name="item.icon" class="h-6 w-6" aria-hidden="true" />
+      <span>{{ item.label }}</span>
+    </NuxtLink>
 
-    <MenubarMenu>
-      <MenubarTrigger>
-        <NuxtLink
-          to="/transactions"
-          :class="[linkClasses('/transactions'), 'flex']"
-          aria-label="Navegar para Transações"
+    <Menubar class="h-auto rounded-none border-0 bg-transparent p-0 shadow-none">
+      <MenubarMenu>
+        <MenubarTrigger
+          aria-label="Menu do usuário"
+          class="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-none px-1 text-xs font-medium text-muted-foreground"
         >
-          <Icon name="lucide:arrow-left-right" :class="[iconClasses, iconSize]" />
-        </NuxtLink>
-      </MenubarTrigger>
-    </MenubarMenu>
-
-    <MenubarMenu>
-      <MenubarTrigger>
-        <NuxtLink
-          to="/settings"
-          :class="[linkClasses('/settings'), 'flex']"
-          aria-label="Navegar para Configurações"
-        >
-          <Icon name="lucide:settings" :class="[iconClasses, iconSize]" />
-        </NuxtLink>
-      </MenubarTrigger>
-    </MenubarMenu>
-
-    <MenubarMenu>
-      <MenubarTrigger aria-label="Menu do usuário">
-        <Icon name="lucide:user" :class="[iconClasses, iconSize]" />
-        <MenubarContent>
+          <Icon name="lucide:user" class="h-6 w-6" aria-hidden="true" />
+          <span>Usuário</span>
+        </MenubarTrigger>
+        <MenubarContent side="top" align="end">
           <MenubarItem @click="isDialogOpen = true">
             <Icon name="lucide:user" class="mr-2" />
             Gerenciar Perfil
@@ -56,81 +51,9 @@
             Sair
           </MenubarItem>
         </MenubarContent>
-      </MenubarTrigger>
-    </MenubarMenu>
-  </Menubar>
+      </MenubarMenu>
+    </Menubar>
+  </nav>
 
   <UserButton v-model:is-open="isDialogOpen" />
 </template>
-
-<script setup lang="ts">
-import { computed } from "vue";
-import { handleLogout } from "../app/_data/global.js";
-
-const fontStore = useFontStore();
-const themeStore = useThemeStore();
-const route = useRoute();
-const router = useRouter();
-const isDialogOpen = ref(false);
-
-const linkClasses = (to: string) => {
-  return route.path === to ? "font-bold text-primary" : "text-muted-foreground";
-};
-
-const background = computed(() => {
-  switch (themeStore.theme) {
-    case "light":
-      return "bg-white border-t border-gray-200";
-    case "dark":
-      return "bg-black border-t border-gray-800";
-    case "high-contrast":
-      return "bg-black border-t border-yellow-400";
-    case "protanopia":
-      return "bg-blue-900 border-t border-blue-700";
-    case "deuteranopia":
-      return "bg-blue-800 border-t border-blue-600";
-    case "tritanopia":
-      return "bg-purple-900 border-t border-purple-700";
-    case "colorblind":
-      return "bg-gray-800 border-t border-gray-600";
-    default:
-      return "bg-black border-t border-gray-800";
-  }
-});
-
-const iconClasses = computed(() => {
-  switch (themeStore.theme) {
-    case "light":
-      return "text-gray-800";
-    case "dark":
-      return "text-gray-200";
-    case "high-contrast":
-      return "text-yellow-400";
-    case "protanopia":
-      return "text-blue-300";
-    case "deuteranopia":
-      return "text-blue-300";
-    case "tritanopia":
-      return "text-purple-300";
-    case "colorblind":
-      return "text-gray-300";
-    default:
-      return "text-gray-200";
-  }
-});
-
-const iconSize = computed(() => {
-  switch (fontStore.fontSize) {
-    case "small":
-      return "text-medium";
-    case "medium":
-      return "text-large";
-    case "large":
-      return "text-xlarge";
-    default:
-      return "text-large";
-  }
-});
-</script>
-
-<style scoped></style>

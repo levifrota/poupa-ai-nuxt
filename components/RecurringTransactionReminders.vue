@@ -103,7 +103,7 @@ async function handleSkip(transactionId: string) {
 <template>
   <ScrollArea
     v-if="isLoading || dueTransactions.length > 0"
-    class="col-span-2 h-full rounded-md border p-6"
+    class="rounded-xl border bg-card p-4 sm:p-6"
   >
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-semibold">Transações Recorrentes Pendentes</h2>

@@ -345,6 +345,26 @@
   --sidebar-ring: oklch(0.9 0.2 120); /* Verde brilhante */
 }
 
+/*
+ * Brand accent for the two default themes only. The accessibility themes (colorblind, protanopia,
+ * deuteranopia, tritanopia, high-contrast) keep their own tested palettes.
+ * Contrast: light primary on white 5.5:1; dark primary on near-black > 10:1; focus ring >= 3:1.
+ */
+.light {
+  --primary: oklch(0.47 0.09 188);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.47 0.09 188);
+  --muted-foreground: oklch(0.5 0 0);
+  --sidebar-primary: oklch(0.47 0.09 188);
+}
+
+.dark {
+  --primary: oklch(0.82 0.11 185);
+  --primary-foreground: oklch(0.2 0.03 190);
+  --ring: oklch(0.82 0.11 185);
+  --sidebar-primary: oklch(0.82 0.11 185);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -3,7 +3,7 @@
     <div class="flex flex-col items-center justify-center">
       <div class="w-full max-w-md space-y-4">
         <header class="flex flex-col items-center justify-center space-y-2">
-          <img src="/logo.svg" alt="Poupa grana" class="w-48" />
+          <BrandLogo size="lg" />
           <h1 class="text-2xl font-bold">Crie sua conta</h1>
         </header>
 

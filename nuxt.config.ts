@@ -9,7 +9,10 @@ export default defineNuxtConfig({
         lang: "pt-BR",
       },
       meta: [{ name: "description", content: "Poupa.ai" }],
-      link: [{ rel: "icon", type: "image/x-icon", href: "/icon.png" }],
+      link: [
+        { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
+        { rel: "icon", type: "image/png", href: "/icon.png" },
+      ],
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1, maximum-scale=2',
     },
@@ -121,13 +124,13 @@ export default defineNuxtConfig({
   pwa: {
     useCredentials: true,
     registerType: 'autoUpdate',
-    includeAssets: ['icon.png', 'icons/*.png'],
+    includeAssets: ['icon.png', 'icon.svg', 'icons/*.png'],
     manifest: {
       name: "Poupa.ai",
       short_name: "Poupa.ai",
       description: "Seu assistente financeiro pessoal",
-      theme_color: "#ffffff",
-      background_color: "#ffffff",
+      theme_color: "#0f766e",
+      background_color: "#0a0a0a",
       display: "standalone",
       scope: "/",
       start_url: "/",
