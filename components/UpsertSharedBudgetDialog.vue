@@ -83,7 +83,7 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
   <Dialog :open="props.isOpen" @update:open="(value) => emits('update:isOpen', value)">
     <slot />
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-auto">
+    <DialogContent class="w-[calc(100%-1rem)] max-h-[92dvh] overflow-y-auto pt-12 sm:pt-6 sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Novo Orçamento Compartilhado</DialogTitle>
         <DialogDescription>
@@ -98,7 +98,7 @@ const onSubmit = handleSubmit(async (values) => {
             <FormLabel class="mb-4">Nome</FormLabel>
             <FormControl>
               <Input
-                class="w-60 sm:w-full"
+                class="w-full"
                 placeholder="Ex: Orçamento da Família"
                 v-bind="componentField"
               />
@@ -110,7 +110,7 @@ const onSubmit = handleSubmit(async (values) => {
         <DialogFooter>
           <DialogClose as-child>
             <Button
-              class="w-60 sm:w-auto"
+              class="w-full sm:w-auto"
               type="button"
               variant="outline"
               :disabled="isSubmitting"
@@ -118,7 +118,7 @@ const onSubmit = handleSubmit(async (values) => {
               Cancelar
             </Button>
           </DialogClose>
-          <Button class="mb-3 w-60 sm:w-auto sm:mb-0" type="submit" :disabled="isSubmitting">
+          <Button class="mb-3 w-full sm:w-auto sm:mb-0" type="submit" :disabled="isSubmitting">
             {{ isSubmitting ? "Criando..." : "Criar" }}
           </Button>
         </DialogFooter>

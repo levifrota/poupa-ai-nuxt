@@ -203,7 +203,7 @@ async function handleDownloadPdf() {
 <template>
   <Dialog>
     <DialogTrigger as-child>
-      <Button aria-label="Abrir diálogo de relatório de IA">
+      <Button aria-label="Relatório IA, abrir diálogo">
         Relatório IA
         <Icon name="lucide:bot" class="mr-2" />
       </Button>

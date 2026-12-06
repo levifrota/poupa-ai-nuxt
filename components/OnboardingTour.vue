@@ -238,7 +238,10 @@ import {
 import { ONBOARDING_STEPS as steps } from "~/constants/onboardingSteps.js";
 import { placeCard, scrollDeltaToReveal } from "~/lib/tourPlacement.js";
 
-const MOBILE_BREAKPOINT = 768;
+// Below this width the card is a bottom sheet (a floating card would cover large targets).
+const MOBILE_BREAKPOINT = 1024;
+// The footer navigation only exists below this width.
+const FOOTER_BREAKPOINT = 768;
 const CARD_MARGIN = 16;
 const SPOTLIGHT_PADDING = 8;
 const FOOTER_SELECTOR = '[aria-label="Navegação principal"]';
@@ -282,18 +285,21 @@ const navigateToStepRoute = async () => {
   }
 };
 
+const usesFooter = () => window.innerWidth < FOOTER_BREAKPOINT;
+let lastUsedFooter = false;
+
 const findTarget = (): Element | null => {
   const step = currentStepConfig.value;
   if (!step) return null;
 
-  if (isMobile.value && step.footerTarget) {
+  if (usesFooter() && step.footerTarget) {
     return document.querySelector(FOOTER_SELECTOR)?.querySelector(step.targetSelector) ?? null;
   }
   return document.querySelector(step.targetSelector);
 };
 
 const footerHeight = () =>
-  isMobile.value ? (document.querySelector(FOOTER_SELECTOR)?.getBoundingClientRect().height ?? 0) : 0;
+  usesFooter() ? (document.querySelector(FOOTER_SELECTOR)?.getBoundingClientRect().height ?? 0) : 0;
 
 /** Resolves once the scroll position stops changing (or after `maxMs`). */
 const waitForScrollEnd = (maxMs = 700) =>
@@ -391,6 +397,7 @@ const updatePositions = async () => {
 
   const token = ++updateToken;
   checkIsMobile();
+  lastUsedFooter = usesFooter();
   targetElement = findTarget();
 
   if (!targetElement) {
@@ -409,7 +416,7 @@ const updatePositions = async () => {
     return;
   }
   // Footer items are fixed to the bottom of the screen and never need scrolling.
-  if (isMobile.value && currentStepConfig.value.footerTarget) return;
+  if (usesFooter() && currentStepConfig.value.footerTarget) return;
 
   const viewport = viewportSize();
   const sheetHeight = isMobile.value ? (cardRef.value?.getBoundingClientRect().height ?? 0) : 0;
@@ -487,8 +494,8 @@ const handleViewportChange = () => {
   if (!onboardingStore.isOnboardingActive) return;
   const wasMobile = isMobile.value;
   checkIsMobile();
-  // Crossing the breakpoint changes the target (footer vs header) and the layout.
-  if (wasMobile !== isMobile.value) updatePositions();
+  // Crossing a breakpoint changes the layout and the target (footer vs header).
+  if (wasMobile !== isMobile.value || lastUsedFooter !== usesFooter()) updatePositions();
   else schedulePosition();
 };
 

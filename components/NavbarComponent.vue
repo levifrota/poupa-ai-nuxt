@@ -19,7 +19,7 @@ const links = [
       class="mx-auto flex max-w-7xl items-center justify-center px-4 py-3 md:justify-between md:px-8"
     >
       <div class="flex items-center gap-8">
-        <NuxtLink to="/" class="rounded-md" aria-label="Poupa.ai, ir para o Painel">
+        <NuxtLink to="/" class="inline-flex min-h-11 items-center rounded-md" aria-label="Poupa.ai, ir para o Painel">
           <BrandLogo />
         </NuxtLink>
 

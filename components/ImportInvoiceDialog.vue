@@ -11,7 +11,6 @@ import { Button } from "~/components/ui/button/index.js";
 import { Input } from "~/components/ui/input/index.js";
 import { MoneyInput } from "~/components/ui/money-input/index.js";
 import { DatePicker } from "~/components/ui/date-picker/index.js";
-import { ScrollArea } from "~/components/ui/scroll-area/index.js";
 import {
   Select,
   SelectContent,
@@ -19,14 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select/index.js";
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "~/components/ui/table/index.js";
 import { ref, computed } from "vue";
 import { useCurrentUser } from "vuefire";
 import type { TransactionCategory } from "~/constants/transactions.js";
@@ -227,8 +218,11 @@ async function handleConfirmImport() {
 
 <template>
   <Dialog :open="props.isOpen" @update:open="handleOpenChange">
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-3xl">
-      <DialogHeader>
+    <DialogContent
+      class="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col gap-4 p-4 sm:max-h-[90dvh] sm:max-w-3xl sm:p-6"
+    >
+     <div class="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+      <DialogHeader class="pr-10 text-left">
         <DialogTitle>Importar fatura de cartão de crédito</DialogTitle>
         <DialogDescription>
           Envie o PDF da fatura para extrair os lançamentos. Tudo é processado no seu
@@ -289,67 +283,57 @@ async function handleConfirmImport() {
           confirmação.
         </p>
 
-        <ScrollArea v-if="rows.length > 0" class="h-[350px] rounded-md border pr-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead class="w-10">
-                  <input
-                    type="checkbox"
-                    aria-label="Selecionar todos os lançamentos"
-                    :checked="allSelected"
-                    @change="handleSelectAllChange"
-                  />
-                </TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Nome</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead class="text-right">Valor</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="row in rows" :key="row.key">
-                <TableCell>
-                  <input
-                    v-model="row.selected"
-                    type="checkbox"
-                    :aria-label="`Incluir lançamento ${row.name}`"
-                  />
-                </TableCell>
-                <TableCell>
-                  <DatePicker v-model="row.date" />
-                </TableCell>
-                <TableCell>
-                  <Input v-model="row.name" class="min-w-40" :aria-label="`Nome do lançamento ${row.name}`" />
-                </TableCell>
-                <TableCell>
-                  <Select v-model="row.category">
-                    <SelectTrigger class="w-40" :aria-label="`Categoria do lançamento ${row.name}`">
-                      <SelectValue placeholder="Categoria" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        v-for="option in TRANSACTION_CATEGORY_OPTIONS"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell>
-                <TableCell class="text-right">
-                  <MoneyInput
-                    class="w-32"
-                    :model-value="row.amount"
-                    @update:model-value="(value) => (row.amount = value ?? 0)"
-                  />
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </ScrollArea>
+        <label v-if="rows.length > 0" class="flex min-h-11 items-center gap-3 text-sm font-medium">
+          <input
+            type="checkbox"
+            class="size-5 accent-primary"
+            :checked="allSelected"
+            @change="handleSelectAllChange"
+          />
+          Selecionar todos os lançamentos
+        </label>
+
+        <div v-if="rows.length > 0" role="list" aria-label="Lançamentos encontrados na fatura" class="space-y-3">
+          <div
+            v-for="row in rows"
+            :key="row.key"
+            role="listitem"
+            class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-md border p-3 md:grid-cols-[auto_10rem_minmax(0,1fr)_11rem_8.5rem]"
+          >
+            <input
+              v-model="row.selected"
+              type="checkbox"
+              class="size-5 accent-primary md:order-1"
+              :aria-label="`Incluir lançamento ${row.name}`"
+            />
+            <Input v-model="row.name" class="md:order-3" :aria-label="`Nome do lançamento ${row.name}`" />
+            <div class="col-span-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 md:contents">
+              <DatePicker v-model="row.date" class="w-full min-w-0 md:order-2 sm:w-full" />
+              <Select v-model="row.category">
+                <SelectTrigger class="w-full md:order-4" :aria-label="`Categoria do lançamento ${row.name}`">
+                  <SelectValue placeholder="Categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in TRANSACTION_CATEGORY_OPTIONS"
+                    :key="option.value"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <MoneyInput
+                class="min-[400px]:col-span-2 md:order-5 md:col-span-1"
+                :aria-label="`Valor do lançamento ${row.name}`"
+                :model-value="row.amount"
+                @update:model-value="(value) => (row.amount = value ?? 0)"
+              />
+            </div>
+          </div>
+        </div>
       </div>
+     </div>
 
       <DialogFooter v-if="step !== 'password'">
         <Button variant="outline" :disabled="isImporting" @click="handleCancel">

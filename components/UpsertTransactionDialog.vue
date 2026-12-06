@@ -208,12 +208,28 @@ function setTags(tags: string[]) {
   setFieldValue("tags", tags.join(", "));
 }
 
-function addTag() {
-  const draft = tagDraft.value.replace(/,/g, "").trim();
-  tagDraft.value = "";
-  if (!draft || tagList.value.includes(draft)) return;
-  setTags([...tagList.value, draft]);
+function commitTags(raw: string) {
+  const next = [...tagList.value];
+  for (const part of raw.split(",")) {
+    const tag = part.trim();
+    if (tag && !next.includes(tag)) next.push(tag);
+  }
+  setTags(next);
 }
+
+function addTag() {
+  const draft = tagDraft.value;
+  tagDraft.value = "";
+  commitTags(draft);
+}
+
+// A comma typed or pasted into the field closes the tag before it.
+watch(tagDraft, (value) => {
+  const lastComma = value.lastIndexOf(",");
+  if (lastComma === -1) return;
+  commitTags(value.slice(0, lastComma));
+  tagDraft.value = value.slice(lastComma + 1).trimStart();
+});
 
 function removeTag(tag: string) {
   setTags(tagList.value.filter((item) => item !== tag));
@@ -488,6 +504,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
                   <Input
                     id="tag-input"
                     v-model="tagDraft"
+                    aria-label="Tags"
                     class="h-11"
                     placeholder="Digite e aperte Enter"
                     aria-describedby="tags-hint"
@@ -507,6 +524,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
                     <input
                       id="isRecurring"
                       type="checkbox"
+                      aria-label="Transação recorrente"
                       class="h-5 w-5 rounded border-input accent-primary"
                       :checked="Boolean(value)"
                       @change="(event) => toggleFlag(event, componentField['onUpdate:modelValue'])"
@@ -545,6 +563,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
                     <input
                       id="isBill"
                       type="checkbox"
+                      aria-label="Conta a pagar"
                       class="h-5 w-5 rounded border-input accent-primary"
                       :checked="Boolean(value)"
                       @change="(event) => onIsBillChange(event, componentField['onUpdate:modelValue'])"

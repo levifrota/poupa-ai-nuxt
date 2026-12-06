@@ -133,7 +133,7 @@ const isUpdate = computed(() => !!props.goalId);
 <template>
   <Dialog :open="props.isOpen" @update:open="(value) => emits('update:isOpen', value)">
     <slot />
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-auto">
+    <DialogContent class="w-[calc(100%-1rem)] max-h-[92dvh] overflow-y-auto pt-12 sm:pt-6 sm:max-w-md">
       <DialogHeader>
         <DialogTitle> {{ isUpdate ? "Editar" : "Nova" }} Meta de Economia </DialogTitle>
         <DialogDescription>Insira as informações abaixo</DialogDescription>
@@ -145,7 +145,7 @@ const isUpdate = computed(() => !!props.goalId);
             <FormLabel class="mb-4">Nome</FormLabel>
             <FormControl>
               <Input
-                class="w-60 sm:w-full"
+                class="w-full"
                 placeholder="Ex: Viagem, Reserva de emergência"
                 v-bind="componentField"
               />
@@ -159,7 +159,7 @@ const isUpdate = computed(() => !!props.goalId);
             <FormLabel>Valor da meta</FormLabel>
             <FormControl>
               <MoneyInput
-                class="w-60 sm:w-full"
+                class="w-full"
                 :model-value="componentField.modelValue || 0"
                 @update:model-value="componentField['onUpdate:modelValue']"
               />
@@ -173,7 +173,7 @@ const isUpdate = computed(() => !!props.goalId);
             <FormLabel>Valor já guardado</FormLabel>
             <FormControl>
               <MoneyInput
-                class="w-60 sm:w-full"
+                class="w-full"
                 :model-value="componentField.modelValue || 0"
                 @update:model-value="componentField['onUpdate:modelValue']"
               />
@@ -200,7 +200,7 @@ const isUpdate = computed(() => !!props.goalId);
         <DialogFooter>
           <DialogClose as-child>
             <Button
-              class="w-60 sm:w-auto"
+              class="w-full sm:w-auto"
               type="button"
               variant="outline"
               :disabled="isSubmitting"
@@ -209,7 +209,7 @@ const isUpdate = computed(() => !!props.goalId);
             </Button>
           </DialogClose>
           <Button
-            class="mb-3 w-60 sm:w-auto sm:mb-0"
+            class="mb-3 w-full sm:w-auto sm:mb-0"
             type="submit"
             :disabled="isSubmitting"
           >

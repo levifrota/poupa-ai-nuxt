@@ -52,8 +52,8 @@ export const columns: ColumnDef<Transaction>[] = [
       const { theme } = storeToRefs(themeStore);
 
       if (theme.value === 'protanopia' || theme.value === 'deuteranopia') {
-        typeClass = type === 'EXPENSE' ? 'text-amber-600 dark:text-amber-400' : 
-          type === 'DEPOSIT' ? 'text-sky-600 dark:text-sky-400' : 
+        typeClass = type === 'EXPENSE' ? 'text-amber-700 dark:text-amber-400' : 
+          type === 'DEPOSIT' ? 'text-sky-700 dark:text-sky-400' : 
           'text-purple-600 dark:text-purple-400';
       } else {
         typeClass = type === 'EXPENSE' ? 'text-red-600 dark:text-red-400' : 
@@ -117,9 +117,9 @@ export const columns: ColumnDef<Transaction>[] = [
       let amountClass = ''
 
       if (theme.value === 'protanopia' || theme.value === 'deuteranopia') {
-        amountClass = amount < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-sky-600 dark:text-sky-400';
+        amountClass = amount < 0 ? 'text-amber-700 dark:text-amber-400' : 'text-sky-700 dark:text-sky-400';
       } else {
-        amountClass = amount < 0 ? 'text-red-500 dark:text-red-400' : 'text-green-500 dark:text-green-400';
+        amountClass = amount < 0 ? 'text-expense' : 'text-income';
       }
 
       return h('div', { class: `text-right font-medium ${amountClass}` }, formatted)

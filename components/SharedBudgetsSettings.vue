@@ -187,7 +187,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
 
     <div
       v-else-if="sharedBudgets.length === 0"
-      class="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400"
+      class="flex flex-col items-center justify-center h-32 text-muted-foreground"
       role="status"
     >
       <Icon name="lucide:users" class="w-10 h-10 mb-2" aria-hidden="true" />

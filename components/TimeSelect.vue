@@ -321,7 +321,7 @@ const getDayAriaLabel = (date: DateValue) => {
         >
           <span :id="labelId" class="sr-only">{{
             props.label || "Seletor de período"
-          }}</span>
+          }}: {{ formattedDateRange }}</span>
           <span :id="descriptionId" class="sr-only">{{
             props.description || "Selecione um intervalo de datas para filtrar transações"
           }}</span>

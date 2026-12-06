@@ -24,7 +24,7 @@ export default defineConfig({
     {
       // Needs a saved login: run `npm run e2e:login` once (see e2e/login.ts).
       name: "app",
-      testMatch: /app\.spec\.ts/,
+      testMatch: /app-.*\.spec\.ts/,
       use: { storageState: existsSync(AUTH_STATE) ? AUTH_STATE : undefined },
     },
   ],

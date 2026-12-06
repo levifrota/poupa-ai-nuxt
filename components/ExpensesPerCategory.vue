@@ -16,7 +16,7 @@
 
     <div
       v-else-if="expenses.length === 0"
-      class="flex flex-col items-center justify-center h-40 text-gray-500 dark:text-gray-400"
+      class="flex flex-col items-center justify-center h-40 text-muted-foreground"
       role="status"
     >
       <Icon name="lucide:bar-chart-3" class="w-12 h-12 mb-2" aria-hidden="true" />
@@ -50,7 +50,7 @@
             <span class="text-sm font-medium dark:text-white">{{
               formatCurrency(expense.amount)
             }}</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400"
+            <span class="text-xs text-muted-foreground"
               >{{ expense.percentage }}%</span
             >
           </div>
@@ -76,7 +76,7 @@
           :class="{
             'text-red-600 dark:text-red-400 font-semibold': expense.alertLevel === 'exceeded',
             'text-amber-600 dark:text-amber-400 font-semibold': expense.alertLevel === 'warning',
-            'text-gray-500 dark:text-gray-400': expense.alertLevel === 'ok',
+            'text-muted-foreground': expense.alertLevel === 'ok',
           }"
           :role="expense.alertLevel === 'exceeded' ? 'alert' : undefined"
         >

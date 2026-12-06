@@ -46,19 +46,19 @@ const handleDateRangeUpdate = (dateRange: DateRange) => {
     <SummaryCards :start-date="selectedStartDate" :end-date="selectedEndDate" />
 
     <div class="grid gap-6 lg:grid-cols-3">
-      <div class="space-y-6 lg:col-span-2">
+      <div class="min-w-0 space-y-6 lg:col-span-2">
         <SpendingTrendChart :start-date="selectedStartDate" :end-date="selectedEndDate" />
         <ExpensesPerCategory />
       </div>
 
-      <div class="space-y-6">
+      <div class="min-w-0 space-y-6">
         <RecurringTransactionReminders />
         <BillReminders />
         <LastTransactions />
       </div>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid min-w-0 gap-6 md:grid-cols-2">
       <AccountsSummary />
       <SavingsGoals />
     </div>

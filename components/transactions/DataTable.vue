@@ -157,7 +157,7 @@ const fieldClass =
     <div v-else class="space-y-5">
       <section v-for="group in groups" :key="group.key" :aria-labelledby="`day-${group.key}`">
         <div class="mb-2 flex items-baseline justify-between gap-2">
-          <h2 :id="`day-${group.key}`" class="text-sm font-semibold capitalize">{{ group.label }}</h2>
+          <h2 :id="`day-${group.key}`" class="text-base! font-semibold first-letter:uppercase">{{ group.label }}</h2>
           <p class="text-xs tabular-nums text-muted-foreground">{{ groupTotal(group.total) }}</p>
         </div>
         <div role="list" :aria-label="`Transações de ${group.label}`">

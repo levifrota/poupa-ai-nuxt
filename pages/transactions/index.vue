@@ -3,26 +3,36 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <h1 class="text-2xl font-bold">Transações</h1>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button
-          variant="outline"
-          class="min-h-11"
-          aria-label="Exportar transações para CSV"
-          :disabled="formattedTransactions.length === 0"
-          @click="handleExportCsv"
-        >
-          Exportar CSV
-        </Button>
-        <Button variant="outline" class="min-h-11" @click="isImportCsvDialogOpen = true">
-          Importar CSV
-        </Button>
+        <div class="order-2 grid grid-cols-3 gap-2 sm:order-none sm:flex">
+          <Button
+            variant="outline"
+            class="h-auto min-h-11 whitespace-normal px-2 text-xs sm:px-4 sm:text-sm"
+            aria-label="Exportar CSV das transações"
+            :disabled="formattedTransactions.length === 0"
+            @click="handleExportCsv"
+          >
+            Exportar CSV
+          </Button>
+          <Button
+            variant="outline"
+            class="h-auto min-h-11 whitespace-normal px-2 text-xs sm:px-4 sm:text-sm"
+            @click="isImportCsvDialogOpen = true"
+          >
+            Importar CSV
+          </Button>
+          <Button
+            variant="outline"
+            class="h-auto min-h-11 whitespace-normal px-2 text-xs sm:px-4 sm:text-sm"
+            @click="isImportInvoiceDialogOpen = true"
+          >
+            Importar fatura
+          </Button>
+        </div>
         <ImportCsvDialog
           :is-open="isImportCsvDialogOpen"
           @update:is-open="(value) => (isImportCsvDialogOpen = value)"
           @imported="fetchTransactions"
         />
-        <Button variant="outline" class="min-h-11" @click="isImportInvoiceDialogOpen = true">
-          Importar fatura
-        </Button>
         <ImportInvoiceDialog
           :is-open="isImportInvoiceDialogOpen"
           @update:is-open="(value) => (isImportInvoiceDialogOpen = value)"

@@ -168,7 +168,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
       "Exporte suas transações para uma planilha (CSV) ou importe um CSV e a fatura do cartão em PDF.",
     icon: "lucide:download",
     route: "/transactions",
-    targetSelector: '[aria-label="Exportar transações para CSV"]',
+    targetSelector: '[aria-label="Exportar CSV das transações"]',
     position: "bottom",
     tips: [
       "Útil para levar seus dados a uma planilha ou contador",
@@ -182,7 +182,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
       "Gere relatórios inteligentes sobre suas finanças com análises e dicas personalizadas.",
     icon: "lucide:bot",
     route: "/",
-    targetSelector: '[aria-label="Abrir diálogo de relatório de IA"]',
+    targetSelector: '[aria-label="Relatório IA, abrir diálogo"]',
     position: "right",
     tips: [
       "Análise inteligente das suas finanças",

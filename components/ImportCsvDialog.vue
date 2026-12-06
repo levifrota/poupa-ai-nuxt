@@ -9,7 +9,6 @@ import {
 } from "~/components/ui/dialog/index.js";
 import { Button } from "~/components/ui/button/index.js";
 import { Input } from "~/components/ui/input/index.js";
-import { ScrollArea } from "~/components/ui/scroll-area/index.js";
 import {
   Select,
   SelectContent,
@@ -17,14 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select/index.js";
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "~/components/ui/table/index.js";
 import { ref, computed } from "vue";
 import { useCurrentUser } from "vuefire";
 import {
@@ -241,8 +232,11 @@ async function handleConfirmImport() {
 
 <template>
   <Dialog :open="props.isOpen" @update:open="handleOpenChange">
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-3xl">
-      <DialogHeader>
+    <DialogContent
+      class="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col gap-4 p-4 sm:max-h-[90dvh] sm:max-w-3xl sm:p-6"
+    >
+     <div class="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+      <DialogHeader class="pr-10 text-left">
         <DialogTitle>Importar transações de um CSV</DialogTitle>
         <DialogDescription>
           Aceita o CSV exportado pelo app, o extrato do cartão Nubank e arquivos genéricos com
@@ -311,86 +305,76 @@ async function handleConfirmImport() {
           confirmação.
         </p>
 
-        <ScrollArea class="h-[350px] rounded-md border pr-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead class="w-10">
-                  <input
-                    type="checkbox"
-                    aria-label="Selecionar todas as linhas"
-                    :checked="allSelected"
-                    @change="handleSelectAllChange"
-                  />
-                </TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Nome</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead class="text-right">Valor</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="row in rows" :key="row.rowNumber">
-                <TableCell>
-                  <input
-                    v-model="row.selected"
-                    type="checkbox"
-                    :aria-label="`Incluir linha ${row.rowNumber}: ${row.name}`"
-                  />
-                </TableCell>
-                <TableCell>{{ row.date.split("-").reverse().join("/") }}</TableCell>
-                <TableCell>
-                  <Input
-                    v-model="row.name"
-                    class="min-w-40"
-                    :aria-label="`Nome da linha ${row.rowNumber}`"
-                  />
-                  <p v-if="row.isDuplicate" class="mt-1 text-xs text-amber-600">
-                    Possível duplicado
-                  </p>
-                  <p v-for="warning in row.warnings" :key="warning" class="mt-1 text-xs text-muted-foreground">
-                    {{ warning }}
-                  </p>
-                </TableCell>
-                <TableCell>
-                  <Select v-model="row.type">
-                    <SelectTrigger class="w-36" :aria-label="`Tipo da linha ${row.rowNumber}`">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        v-for="option in TRANSACTION_TYPE_OPTIONS"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell>
-                <TableCell>
-                  <Select v-model="row.category">
-                    <SelectTrigger class="w-40" :aria-label="`Categoria da linha ${row.rowNumber}`">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        v-for="option in TRANSACTION_CATEGORY_OPTIONS"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell>
-                <TableCell class="text-right">{{ formatCurrency(row.amount) }}</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </ScrollArea>
+        <label class="flex min-h-11 items-center gap-3 text-sm font-medium">
+          <input
+            type="checkbox"
+            class="size-5 accent-primary"
+            :checked="allSelected"
+            @change="handleSelectAllChange"
+          />
+          Selecionar todas as linhas
+        </label>
+
+        <div role="list" aria-label="Linhas do arquivo CSV" class="space-y-3">
+          <div
+            v-for="row in rows"
+            :key="row.rowNumber"
+            role="listitem"
+            class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-md border p-3"
+          >
+            <input
+              v-model="row.selected"
+              type="checkbox"
+              class="size-5 accent-primary"
+              :aria-label="`Incluir linha ${row.rowNumber}: ${row.name}`"
+            />
+            <div class="min-w-0">
+              <Input v-model="row.name" :aria-label="`Nome da linha ${row.rowNumber}`" />
+              <p v-if="row.isDuplicate" class="mt-1 text-xs text-amber-600">
+                Possível duplicado
+              </p>
+              <p v-for="warning in row.warnings" :key="warning" class="mt-1 text-xs text-muted-foreground">
+                {{ warning }}
+              </p>
+            </div>
+            <div class="col-span-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <p class="col-span-2 flex items-center justify-between text-sm sm:col-span-4">
+                <span>{{ row.date.split("-").reverse().join("/") }}</span>
+                <span class="font-medium">{{ formatCurrency(row.amount) }}</span>
+              </p>
+              <Select v-model="row.type">
+                <SelectTrigger class="w-full sm:col-span-2" :aria-label="`Tipo da linha ${row.rowNumber}`">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in TRANSACTION_TYPE_OPTIONS"
+                    :key="option.value"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Select v-model="row.category">
+                <SelectTrigger class="w-full sm:col-span-2" :aria-label="`Categoria da linha ${row.rowNumber}`">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in TRANSACTION_CATEGORY_OPTIONS"
+                    :key="option.value"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
       </div>
+     </div>
 
       <DialogFooter>
         <Button variant="outline" :disabled="isImporting" @click="handleOpenChange(false)">

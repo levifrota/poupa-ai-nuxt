@@ -15,7 +15,7 @@ const arrows = { up: "lucide:arrow-up-right", down: "lucide:arrow-down-right", f
 <template>
   <div
     role="group"
-    :aria-label="`${title}: ${ariaValue ?? value}${change ? `. ${change}` : ''}`"
+    :aria-label="`${title}: ${ariaValue ?? value}${change && changeDirection !== 'none' ? `. ${change}` : ''}`"
     class="flex flex-col gap-1 rounded-xl border bg-card p-4"
   >
     <div class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -23,9 +23,13 @@ const arrows = { up: "lucide:arrow-up-right", down: "lucide:arrow-down-right", f
       <span>{{ title }}</span>
     </div>
     <p class="text-2xl font-bold tabular-nums" aria-hidden="true">{{ value }}</p>
-    <p v-if="change" class="flex items-center gap-1 text-xs text-muted-foreground" aria-hidden="true">
+    <p
+      v-if="change && changeDirection !== 'none'"
+      class="flex items-center gap-1 text-xs text-muted-foreground"
+      aria-hidden="true"
+    >
       <Icon
-        v-if="changeDirection && changeDirection !== 'none'"
+        v-if="changeDirection"
         :name="arrows[changeDirection]"
         class="h-4 w-4 shrink-0"
       />

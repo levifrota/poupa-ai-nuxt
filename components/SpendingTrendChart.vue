@@ -76,7 +76,7 @@ const tooltipTriggers = computed(() => ({
 
 <template>
   <section
-    class="rounded-xl border bg-card p-4 sm:p-6"
+    class="min-w-0 overflow-hidden rounded-xl border bg-card p-4 sm:p-6"
     aria-labelledby="trend-title"
   >
     <div class="flex flex-wrap items-start justify-between gap-2">
@@ -111,7 +111,7 @@ const tooltipTriggers = computed(() => ({
         aria-label="Gráfico de gastos ao longo do período"
       >
         <div role="img" :aria-label="summary">
-          <ChartContainer :config="chartConfig" class="h-56 w-full">
+          <ChartContainer :config="chartConfig" class="h-56 w-full min-w-0">
             <VisXYContainer :data="chartData" :height="224" :margin="{ top: 8, left: 4, right: 4 }">
               <VisGroupedBar
                 :x="(_: unknown, index: number) => index"

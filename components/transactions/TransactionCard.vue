@@ -55,17 +55,17 @@ const isColorblindTheme = computed(
 const amountColorClass = computed(() => {
   const isExpense = props.transaction.amount < 0;
   if (isColorblindTheme.value) {
-    return isExpense ? "text-amber-600 dark:text-amber-400" : "text-sky-600 dark:text-sky-400";
+    return isExpense ? "text-amber-700 dark:text-amber-400" : "text-sky-700 dark:text-sky-400";
   }
-  return isExpense ? "text-red-500 dark:text-red-400" : "text-green-500 dark:text-green-400";
+  return isExpense ? "text-expense" : "text-income";
 });
 
 const typeColorClass = computed(() => {
   if (isColorblindTheme.value) {
     return props.transaction.type === "EXPENSE"
-      ? "text-amber-600 dark:text-amber-400"
+      ? "text-amber-700 dark:text-amber-400"
       : props.transaction.type === "DEPOSIT"
-        ? "text-sky-600 dark:text-sky-400"
+        ? "text-sky-700 dark:text-sky-400"
         : "text-purple-600 dark:text-purple-400";
   }
   return props.transaction.type === "EXPENSE"
@@ -77,11 +77,7 @@ const typeColorClass = computed(() => {
 
 const formattedAmount = computed(() => formatCurrency(props.transaction.amount));
 
-const cardAccessibleLabel = computed(() => {
-  const state = expanded.value ? "Recolher detalhes" : "Expandir detalhes";
-  const { name, category } = props.transaction;
-  return `${name}, ${category}, ${typeLabel.value}, ${formattedAmount.value}, ${formattedDate.value}. ${state}`;
-});
+const cardState = computed(() => (expanded.value ? "Recolher detalhes" : "Expandir detalhes"));
 
 // Segue o mesmo contrato de eventos globais usado pela tabela desktop (ver
 // components/transactions/columns.ts), para que pages/transactions/index.vue
@@ -111,31 +107,30 @@ function handleDeleteTransaction() {
       type="button"
       :aria-expanded="expanded"
       :aria-controls="`transaction-details-${transaction.id}`"
-      :aria-label="cardAccessibleLabel"
       @click="toggle"
     >
       <div class="flex items-center justify-between p-2 mb-5">
         <span
           class="px-2 py-1 text-sm font-semibold rounded-full bg-secondary text-secondary-foreground"
-          aria-hidden="true"
         >
           {{ transaction.category }}
         </span>
 
-        <p class="font-semibold" aria-hidden="true">
+        <p class="font-semibold">
           {{ transaction.name }}
         </p>
       </div>
 
       <div class="flex items-center justify-between p-2 mb-2">
-        <p class="font-medium" :class="amountColorClass" aria-hidden="true">
+        <p class="font-medium" :class="amountColorClass">
           {{ formattedAmount }}
         </p>
 
-        <p class="text-sm text-muted-foreground" aria-hidden="true">
+        <p class="text-sm text-muted-foreground">
           {{ formattedDate }}
         </p>
       </div>
+      <span class="sr-only">, {{ typeLabel }}. {{ cardState }}</span>
     </button>
 
     <!-- Conteúdo expandido -->
