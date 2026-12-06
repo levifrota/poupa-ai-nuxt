@@ -80,6 +80,7 @@ export const columns: ColumnDef<Transaction>[] = [
   },
   {
     accessorKey: 'tags',
+    enableSorting: false,
     header: () => h('div', {}, 'Tags'),
     cell: ({ row }) => {
       const tags = (row.getValue('tags') as string[] | undefined) ?? [];
@@ -126,6 +127,7 @@ export const columns: ColumnDef<Transaction>[] = [
   },
   {
     id: 'actions',
+    enableSorting: false,
     header: () => h('div', { class: 'text-center' }, 'Ações'),
     cell: ({ row }) => {
       const transaction = row.original;

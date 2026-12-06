@@ -26,7 +26,12 @@ export default defineNuxtConfig({
   ],
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
-  css: ["~/app/assets/css/tailwind.css", "~/app/assets/css/fonts.css", "~/app/assets/css/icons.css"],
+  css: [
+    "@fontsource-variable/atkinson-hyperlegible-next",
+    "~/app/assets/css/tailwind.css",
+    "~/app/assets/css/fonts.css",
+    "~/app/assets/css/icons.css",
+  ],
   runtimeConfig: {
     // Server-only secrets: empty at build time (so they are not inlined into the
     // server bundle) and filled at runtime from NUXT_<SNAKE_CASE_KEY> env vars.

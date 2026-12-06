@@ -40,6 +40,12 @@ const table = useVueTable({
 });
 
 defineExpose({ table });
+
+const ariaSort = (state: false | "asc" | "desc") =>
+  state === "asc" ? "ascending" : state === "desc" ? "descending" : "none";
+
+const sortIcon = (state: false | "asc" | "desc") =>
+  state === "asc" ? "lucide:arrow-up" : state === "desc" ? "lucide:arrow-down" : "lucide:arrow-up-down";
 </script>
 
 <template>
@@ -50,12 +56,33 @@ defineExpose({ table });
       </caption>
       <TableHeader>
         <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-          <TableHead v-for="header in headerGroup.headers" :key="header.id" scope="col">
-            <FlexRender
-              v-if="!header.isPlaceholder"
-              :render="header.column.columnDef.header"
-              :props="header.getContext()"
-            />
+          <TableHead
+            v-for="header in headerGroup.headers"
+            :key="header.id"
+            scope="col"
+            :aria-sort="header.column.getCanSort() ? ariaSort(header.column.getIsSorted()) : undefined"
+          >
+            <template v-if="!header.isPlaceholder">
+              <button
+                v-if="header.column.getCanSort()"
+                type="button"
+                class="-mx-2 flex min-h-11 items-center gap-1 rounded-md px-2 font-medium hover:bg-accent"
+                @click="header.column.toggleSorting(header.column.getIsSorted() === 'asc')"
+              >
+                <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
+                <Icon
+                  :name="sortIcon(header.column.getIsSorted())"
+                  class="h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span class="sr-only">, ordenar</span>
+              </button>
+              <FlexRender
+                v-else
+                :render="header.column.columnDef.header"
+                :props="header.getContext()"
+              />
+            </template>
           </TableHead>
         </TableRow>
       </TableHeader>

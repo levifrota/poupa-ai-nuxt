@@ -1,17 +1,18 @@
 <template>
-  <div class="container mx-auto p-4">
-    <div class="flex items-center justify-between flex-col sm:flex-row">
-      <h1 class="mb-4 text-2xl font-bold">Transações</h1>
-      <div class="flex flex-col gap-2 sm:flex-row">
+  <div class="mx-auto w-full max-w-7xl p-0 sm:p-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h1 class="text-2xl font-bold">Transações</h1>
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button
           variant="outline"
+          class="min-h-11"
           aria-label="Exportar transações para CSV"
           :disabled="formattedTransactions.length === 0"
           @click="handleExportCsv"
         >
           Exportar CSV
         </Button>
-        <Button variant="outline" @click="isImportCsvDialogOpen = true">
+        <Button variant="outline" class="min-h-11" @click="isImportCsvDialogOpen = true">
           Importar CSV
         </Button>
         <ImportCsvDialog
@@ -19,7 +20,7 @@
           @update:is-open="(value) => (isImportCsvDialogOpen = value)"
           @imported="fetchTransactions"
         />
-        <Button variant="outline" @click="isImportInvoiceDialogOpen = true">
+        <Button variant="outline" class="min-h-11" @click="isImportInvoiceDialogOpen = true">
           Importar fatura
         </Button>
         <ImportInvoiceDialog
@@ -35,7 +36,7 @@
           @submit="handleSubmit"
         >
           <DialogTrigger as-child>
-            <Button>Adicionar transação</Button>
+            <Button class="min-h-11">Adicionar transação</Button>
           </DialogTrigger>
         </UpsertTransactionDialog>
       </div>
@@ -44,10 +45,15 @@
       <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       <span class="ml-2">Carregando transações...</span>
     </div>
-    <div v-else-if="error" class="text-red-500 text-center p-4">
+    <div v-else-if="error" role="alert" class="text-red-500 text-center p-4">
       {{ error }}
     </div>
-    <DataTable v-else :columns="columns" :data="formattedTransactions" />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="formattedTransactions"
+      @filtered="(ids) => (visibleIds = ids)"
+    />
   </div>
 </template>
 
@@ -173,8 +179,14 @@ const formattedTransactions = computed<Transaction[]>(() => {
   }));
 });
 
+const visibleIds = ref<string[] | null>(null);
+
 function handleExportCsv() {
-  downloadTransactionsCsv(transactionStore.transactions);
+  // Exports what the filters currently show, so the file matches the screen.
+  const ids = visibleIds.value ? new Set(visibleIds.value) : null;
+  downloadTransactionsCsv(
+    ids ? transactionStore.transactions.filter((item) => ids.has(item.id)) : transactionStore.transactions
+  );
 }
 </script>
 
