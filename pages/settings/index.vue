@@ -1,7 +1,21 @@
 <template>
-  <div class="container mx-auto p-4 sm:p-6">
-    <h1 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Configurações</h1>
+  <div class="mx-auto max-w-3xl p-0 sm:p-6">
+    <h1 class="text-xl sm:text-2xl font-bold mb-3">Configurações</h1>
 
+    <nav aria-label="Seções das configurações" class="mb-4 sm:mb-6">
+      <ul class="flex gap-2 overflow-x-auto pb-1">
+        <li v-for="section in sections" :key="section.id" class="shrink-0">
+          <a
+            :href="`#${section.id}`"
+            class="inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium hover:bg-accent"
+          >
+            {{ section.label }}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div id="aparencia" class="scroll-mt-4">
     <div class="bg-card rounded-lg p-4 sm:p-6 shadow-sm mb-4 sm:mb-6">
       <h2 class="text-xl font-semibold mb-4">Tema</h2>
 
@@ -122,8 +136,9 @@
         </div>
       </div>
     </div>
+    </div>
 
-    <div class="bg-card rounded-lg p-4 sm:p-6 shadow-sm mb-4 sm:mb-6">
+    <div id="moeda" class="bg-card rounded-lg p-4 sm:p-6 shadow-sm mb-4 sm:mb-6 scroll-mt-4">
       <h2 class="text-xl font-semibold mb-4">Moeda</h2>
 
       <div class="w-full max-w-xs">
@@ -152,18 +167,20 @@
       </p>
     </div>
 
-    <BudgetSettings />
+    <div id="orcamentos" class="scroll-mt-4"><BudgetSettings /></div>
 
-    <PendingSharedBudgetInvites />
+    <div id="compartilhado" class="scroll-mt-4">
+      <PendingSharedBudgetInvites />
 
-    <SharedBudgetsSettings />
+      <SharedBudgetsSettings />
+    </div>
 
-    <TelegramLinkSettings />
+    <div id="telegram" class="scroll-mt-4"><TelegramLinkSettings /></div>
 
-    <CookiePreferencesSettings />
+    <div id="privacidade" class="scroll-mt-4"><CookiePreferencesSettings /></div>
 
     <!-- Seção de Ajuda -->
-    <div class="bg-card rounded-lg p-4 sm:p-6 shadow-sm">
+    <div id="ajuda" class="bg-card rounded-lg p-4 sm:p-6 shadow-sm scroll-mt-4">
       <h2 class="text-xl font-semibold mb-4">Ajuda</h2>
       <div class="space-y-4">
         <div>
@@ -200,6 +217,16 @@ const fontStore = useFontStore();
 const currencyStore = useCurrencyStore();
 const onboardingStore = useOnboardingStore();
 const router = useRouter();
+
+const sections = [
+  { id: "aparencia", label: "Aparência" },
+  { id: "moeda", label: "Moeda" },
+  { id: "orcamentos", label: "Orçamentos" },
+  { id: "compartilhado", label: "Compartilhado" },
+  { id: "telegram", label: "Telegram" },
+  { id: "privacidade", label: "Privacidade" },
+  { id: "ajuda", label: "Ajuda" },
+];
 
 const handleCurrencyChange = (value: unknown) => {
   const currency = value as CurrencyCode;

@@ -65,8 +65,14 @@ function handleSave() {
     </div>
 
     <div class="mt-4 flex items-center gap-3">
-      <Button @click="handleSave">Salvar preferências</Button>
+      <Button class="min-h-11" @click="handleSave">Salvar preferências</Button>
       <output v-if="saved" class="text-sm text-muted-foreground">Preferências salvas.</output>
     </div>
+
+    <p class="mt-4 text-sm">
+      <NuxtLink to="/privacidade" class="text-primary underline underline-offset-4">Política de Privacidade</NuxtLink>
+      ·
+      <NuxtLink to="/termos" class="text-primary underline underline-offset-4">Termos de Uso</NuxtLink>
+    </p>
   </section>
 </template>
