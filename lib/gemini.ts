@@ -1,7 +1,10 @@
-import type { ChatMessage } from "~/lib/aiChat.js";
-
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+export interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
 
 export interface GeminiPart {
   text?: string;
@@ -20,6 +23,10 @@ export interface GeminiRequestBody {
   contents: GeminiContent[];
   systemInstruction?: {
     parts: GeminiPart[];
+  };
+  generationConfig?: {
+    maxOutputTokens?: number;
+    temperature?: number;
   };
 }
 

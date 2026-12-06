@@ -15,6 +15,7 @@ const props = defineProps<Props>();
 
 const loading = ref(false);
 const report = ref<string | null>(null);
+const reportError = ref<string | null>(null);
 const downloadingPdf = ref(false);
 
 const { isSupported: isSpeechSupported, isSpeaking, speak, stop: stopSpeaking } = useSpeechSynthesis();
@@ -35,6 +36,7 @@ function handleReadAloud() {
 
 async function handleGenerateReportClick() {
   loading.value = true;
+  reportError.value = null;
   try {
     const startDate = props.startDate;
     const endDate = props.endDate;
@@ -54,7 +56,8 @@ async function handleGenerateReportClick() {
     report.value = DOMPurify.sanitize(marked.parse(aiReport));
   } catch (error) {
     console.error("Erro completo:", error);
-    report.value =
+    report.value = null;
+    reportError.value =
       error instanceof Error
         ? error.message
         : "Erro ao gerar relatório. Tente novamente.";
@@ -219,6 +222,7 @@ async function handleDownloadPdf() {
       </DialogHeader>
 
       <ScrollArea class="prose max-h-[450px]">
+        <p v-if="reportError" role="alert" class="text-red-500">{{ reportError }}</p>
         <!-- eslint-disable-next-line vue/no-v-html -->
         <pre
           aria-label="Relatório gerado por IA"

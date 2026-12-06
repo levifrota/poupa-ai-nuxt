@@ -11,6 +11,14 @@
         >
           Exportar CSV
         </Button>
+        <Button variant="outline" @click="isImportInvoiceDialogOpen = true">
+          Importar fatura
+        </Button>
+        <ImportInvoiceDialog
+          :is-open="isImportInvoiceDialogOpen"
+          @update:is-open="(value) => (isImportInvoiceDialogOpen = value)"
+          @imported="fetchTransactions"
+        />
         <UpsertTransactionDialog
           :is-open="isUpsertTransactionDialogOpen"
           :default-values="selectedTransaction"
@@ -39,6 +47,7 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import DataTable from '@/components/transactions/DataTable.vue';
 import UpsertTransactionDialog from '~/components/UpsertTransactionDialog.vue';
+import ImportInvoiceDialog from '~/components/ImportInvoiceDialog.vue';
 import { Button } from '~/components/ui/button/index.js';
 import { DialogTrigger } from '~/components/ui/dialog/index.js';
 import { columns, type Transaction } from '~/components/transactions/columns.js';
@@ -49,6 +58,7 @@ import { useCurrentUser } from 'vuefire';
 import { downloadTransactionsCsv } from '~/lib/exportTransactions.js';
 
 const isUpsertTransactionDialogOpen = ref(false);
+const isImportInvoiceDialogOpen = ref(false);
 const selectedTransaction = ref<Transaction | null>(null);
 const isLoading = ref(false);
 const error = ref<string | null>(null);

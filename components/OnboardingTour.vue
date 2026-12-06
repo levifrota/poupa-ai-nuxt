@@ -382,19 +382,6 @@ const steps: OnboardingStep[] = [
     ],
   },
   {
-    title: "Chat com IA",
-    description: "Converse com a IA e faça perguntas sobre suas próprias finanças.",
-    icon: "lucide:message-circle",
-    route: "/",
-    targetSelector: '[aria-label="Abrir chat com IA sobre suas finanças"]',
-    position: "right",
-    tips: [
-      'Pergunte, por exemplo, "quanto gastei com mercado este mês?"',
-      "As respostas usam o histórico das suas transações",
-      "Complementa o relatório de IA com perguntas livres",
-    ],
-  },
-  {
     title: "Lista de Transações",
     description: "Acesse todas as suas transações com filtros e busca.",
     icon: "lucide:arrow-left-right",
