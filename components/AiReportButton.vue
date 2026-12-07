@@ -19,7 +19,13 @@ const reportError = ref<string | null>(null);
 const downloadingPdf = ref(false);
 const pdfError = ref<string | null>(null);
 
-const { isSupported: isSpeechSupported, isSpeaking, speak, stop: stopSpeaking } = useSpeechSynthesis();
+const {
+  isSupported: isSpeechSupported,
+  isSpeaking,
+  error: speechError,
+  speak,
+  stop: stopSpeaking,
+} = useSpeechSynthesis();
 
 function handleReadAloud() {
   if (!report.value) return;
@@ -203,15 +209,17 @@ async function handleDownloadPdf() {
 </script>
 
 <template>
-  <Dialog>
+  <Dialog @update:open="(open) => !open && stopSpeaking()">
     <DialogTrigger as-child>
       <Button aria-label="Relatório IA, abrir diálogo">
         Relatório IA
         <Icon name="lucide:bot" class="mr-2" />
       </Button>
     </DialogTrigger>
-    <DialogContent class="max-h-[90%] max-w-[90%] sm:max-h-none sm:max-w-[450px]">
-      <DialogHeader>
+    <DialogContent
+      class="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-[calc(100%-2rem)] flex-col sm:max-w-2xl"
+    >
+      <DialogHeader class="shrink-0">
         <DialogTitle>Relatório IA</DialogTitle>
         <DialogDescription>
           Use inteligência artificial para gerar um relatório com informações sobre suas
@@ -223,19 +231,21 @@ async function handleDownloadPdf() {
         </DialogDescription>
       </DialogHeader>
 
-      <ScrollArea class="prose max-h-[450px]">
-        <p v-if="reportError" role="alert" class="text-error-text">{{ reportError }}</p>
-        <p v-if="pdfError" role="alert" class="text-error-text">{{ pdfError }}</p>
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <pre
-          role="region"
-          aria-label="Relatório gerado por IA"
-          class="h-60 max-h-[50%] sm:h-auto sm:max-h-none whitespace-pre-wrap break-words overflow-wrap-anywhere"
-          v-html="report"
-        />
-      </ScrollArea>
+      <p v-if="reportError" role="alert" class="text-error-text">{{ reportError }}</p>
+      <p v-if="pdfError" role="alert" class="text-error-text">{{ pdfError }}</p>
+      <p v-if="speechError" role="alert" class="text-error-text">{{ speechError }}</p>
+      <!-- eslint-disable vue/no-v-html -->
+      <div
+        v-if="report"
+        role="region"
+        tabindex="0"
+        aria-label="Relatório gerado por IA"
+        class="prose min-h-0 flex-1 overflow-y-auto break-words rounded-md pr-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        v-html="report"
+      />
+      <!-- eslint-enable vue/no-v-html -->
 
-      <DialogFooter>
+      <DialogFooter class="shrink-0 flex-wrap">
         <DialogClose as-child>
           <Button variant="outline">Cancelar</Button>
         </DialogClose>
@@ -294,8 +304,3 @@ async function handleDownloadPdf() {
     </DialogContent>
   </Dialog>
 </template>
-<style scoped>
-pre {
-  font-family: inherit;
-}
-</style>
