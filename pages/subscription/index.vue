@@ -26,6 +26,8 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({ title: "Assinatura — Poupa.ai" });
+
 type BillingCycle = "monthly" | "yearly";
 
 const billingCycle = ref<BillingCycle>("monthly");
@@ -112,14 +114,13 @@ function handleSubscribeClick() {
             class="w-full"
             variant="outline"
             disabled
-            aria-label="Plano gratuito, já incluso"
+            aria-label="Plano atual: gratuito, já incluso"
           >
             Plano atual
           </Button>
           <Button
             v-else
             class="w-full cursor-pointer"
-            :aria-label="`Assinar plano ${plan.name}`"
             @click="handleSubscribeClick"
           >
             Assinar {{ plan.name }}

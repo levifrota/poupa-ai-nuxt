@@ -99,7 +99,7 @@ function handleMicClick() {
       <Icon :name="isListening ? 'lucide:mic' : 'lucide:mic-off'" class="h-4 w-4" />
     </Button>
 
-    <p v-if="errorMessage" role="alert" class="mt-1 text-sm text-red-500">
+    <p v-if="errorMessage" role="alert" class="mt-1 text-sm text-error-text">
       {{ errorMessage }}
     </p>
 

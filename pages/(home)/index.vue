@@ -16,6 +16,8 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({ title: "Painel — Poupa.ai" });
+
 const firstName = computed(() => user.value?.displayName?.split(" ")[0] ?? "");
 
 const now = new Date();

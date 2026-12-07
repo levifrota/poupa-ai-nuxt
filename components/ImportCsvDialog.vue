@@ -245,7 +245,7 @@ async function handleConfirmImport() {
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="errorMessage" role="alert" class="text-sm text-red-500">
+      <div v-if="errorMessage" role="alert" class="text-sm text-error-text">
         {{ errorMessage }}
       </div>
       <output v-if="noticeMessage" class="block text-sm text-muted-foreground">
@@ -293,7 +293,7 @@ async function handleConfirmImport() {
             </Select>
           </label>
         </div>
-        <p v-if="missingFields.length > 0" role="alert" class="text-sm text-red-500">
+        <p v-if="missingFields.length > 0" role="alert" class="text-sm text-error-text">
           Falta escolher: {{ missingFields.map((field) => FIELD_LABELS[field]).join(", ") }}.
         </p>
         <Button :disabled="missingFields.length > 0" @click="buildReview">Continuar</Button>

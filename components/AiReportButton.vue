@@ -17,6 +17,7 @@ const loading = ref(false);
 const report = ref<string | null>(null);
 const reportError = ref<string | null>(null);
 const downloadingPdf = ref(false);
+const pdfError = ref<string | null>(null);
 
 const { isSupported: isSpeechSupported, isSpeaking, speak, stop: stopSpeaking } = useSpeechSynthesis();
 
@@ -70,6 +71,7 @@ async function handleDownloadPdf() {
   if (!report.value) return;
 
   downloadingPdf.value = true;
+  pdfError.value = null;
 
   try {
     const doc = new jsPDF();
@@ -193,7 +195,7 @@ async function handleDownloadPdf() {
     doc.save(fileName);
   } catch (error) {
     console.error("Erro ao gerar PDF:", error);
-    alert("Erro ao gerar PDF. Tente novamente.");
+    pdfError.value = "Erro ao gerar PDF. Tente novamente.";
   } finally {
     downloadingPdf.value = false;
   }
@@ -214,7 +216,7 @@ async function handleDownloadPdf() {
         <DialogDescription>
           Use inteligência artificial para gerar um relatório com informações sobre suas
           finanças. <br />
-          <span className="text-red-500">
+          <span class="text-error-text">
             Atenção: A ferramenta pode não ser precisa e pode gerar erros. Use as
             informações com cuidado.
           </span>
@@ -222,11 +224,12 @@ async function handleDownloadPdf() {
       </DialogHeader>
 
       <ScrollArea class="prose max-h-[450px]">
-        <p v-if="reportError" role="alert" class="text-red-500">{{ reportError }}</p>
+        <p v-if="reportError" role="alert" class="text-error-text">{{ reportError }}</p>
+        <p v-if="pdfError" role="alert" class="text-error-text">{{ pdfError }}</p>
         <!-- eslint-disable-next-line vue/no-v-html -->
         <pre
+          role="region"
           aria-label="Relatório gerado por IA"
-          aria-description="report"
           class="h-60 max-h-[50%] sm:h-auto sm:max-h-none whitespace-pre-wrap break-words overflow-wrap-anywhere"
           v-html="report"
         />
@@ -239,7 +242,6 @@ async function handleDownloadPdf() {
         <Button
           :disabled="loading"
           class="mb-3 mt-3 sm:m-0"
-          aria-label="Gerar novo relatório de IA"
           @click="handleGenerateReportClick"
         >
           <Icon v-if="loading" name="lucide:loader-circle" class="animate-spin" />
@@ -250,7 +252,6 @@ async function handleDownloadPdf() {
           v-if="report && !loading"
           :disabled="downloadingPdf"
           variant="secondary"
-          aria-label="Baixar relatório em PDF"
           @click="handleDownloadPdf"
         >
           <Icon v-if="downloadingPdf" name="lucide:loader-circle" class="animate-spin" />

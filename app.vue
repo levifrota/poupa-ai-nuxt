@@ -40,6 +40,7 @@ watch(
 
 <template>
   <NuxtPwaManifest />
+  <NuxtRouteAnnouncer />
   <NuxtLayout name="default">
     <NuxtPage />
   </NuxtLayout>

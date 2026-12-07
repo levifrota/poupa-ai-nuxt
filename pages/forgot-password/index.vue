@@ -80,6 +80,8 @@ definePageMeta({
   layout: "auth",
 });
 
+useHead({ title: "Recuperar senha — Poupa.ai" });
+
 const { handleForgotPassword, loading, error, clearError } = useAuth();
 
 const email = ref("");

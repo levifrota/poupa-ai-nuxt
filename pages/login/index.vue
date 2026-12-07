@@ -119,6 +119,8 @@ definePageMeta({
   layout: "auth",
 });
 
+useHead({ title: "Entrar — Poupa.ai" });
+
 const { handleSignIn, handleGoogleAuth, loading, error, clearError } = useAuth();
 
 const formData = reactive({

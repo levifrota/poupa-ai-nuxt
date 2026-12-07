@@ -212,6 +212,8 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({ title: "Configurações — Poupa.ai" });
+
 const themeStore = useThemeStore();
 const fontStore = useFontStore();
 const currencyStore = useCurrencyStore();

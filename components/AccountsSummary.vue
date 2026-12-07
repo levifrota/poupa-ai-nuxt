@@ -15,6 +15,7 @@ const accountsStore = useAccountsStore();
 const transactionsStore = useTransactionsStore();
 
 const isDialogOpen = ref(false);
+const actionError = ref<string | null>(null);
 const editingAccountId = ref<string | undefined>(undefined);
 
 async function fetchAccounts() {
@@ -46,12 +47,13 @@ async function handleDeleteAccount(accountId: string, accountName: string) {
   if (!user.value?.uid) return;
   if (!confirm(`Tem certeza que deseja excluir a conta "${accountName}"?`)) return;
 
+  actionError.value = null;
   try {
     await deleteAccount(user.value.uid, accountId);
     accountsStore.removeAccount(accountId);
   } catch (error) {
     console.error("Erro ao remover conta:", error);
-    alert("Erro ao remover conta. Tente novamente.");
+    actionError.value = "Erro ao remover conta. Tente novamente.";
   }
 }
 
@@ -70,6 +72,8 @@ const { formatCurrency } = useFormatCurrency();
       <h2 class="text-xl font-semibold">Contas</h2>
       <Button size="sm" @click="openNewAccountDialog">Nova conta</Button>
     </div>
+
+    <p v-if="actionError" role="alert" class="mb-3 text-sm text-error-text">{{ actionError }}</p>
 
     <div
       v-if="isLoading"

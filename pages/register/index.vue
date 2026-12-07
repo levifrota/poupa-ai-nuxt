@@ -151,6 +151,8 @@ definePageMeta({
   layout: "auth",
 });
 
+useHead({ title: "Criar conta — Poupa.ai" });
+
 const { handleSignUp, handleGoogleAuth, loading, error, clearError } = useAuth();
 
 const formData = reactive({

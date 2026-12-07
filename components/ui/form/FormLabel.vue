@@ -13,7 +13,7 @@ const { error, formItemId } = useFormField()
 <template>
   <Label
     :class="cn(
-      error && 'text-destructive',
+      error && 'text-error-text',
       props.class,
     )"
     :for="formItemId"

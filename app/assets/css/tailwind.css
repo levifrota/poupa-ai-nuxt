@@ -28,6 +28,9 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-expense: var(--expense);
   --color-income: var(--income);
+  --color-error-text: var(--error-text);
+  --color-success-text: var(--success-text);
+  --color-warning-text: var(--warning-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -373,6 +376,37 @@
   --primary-foreground: oklch(0.2 0.03 190);
   --ring: oklch(0.82 0.11 185);
   --sidebar-primary: oklch(0.82 0.11 185);
+}
+
+/*
+ * Status text colors (WCAG 1.4.3). Use these instead of hardcoded red/green/amber utilities so the
+ * contrast holds in every theme. Light-background themes share the :root values; dark and
+ * high-contrast override them. Status is never conveyed by color alone (keep a word or icon).
+ * Also raises the form-control border (--input) to >= 3:1 on the page background (WCAG 1.4.11).
+ */
+:root {
+  --error-text: oklch(0.5 0.2 27);
+  --success-text: oklch(0.47 0.12 150);
+  --warning-text: oklch(0.49 0.12 65);
+}
+
+.dark,
+.high-contrast {
+  --error-text: oklch(0.76 0.15 25);
+  --success-text: oklch(0.8 0.16 150);
+  --warning-text: oklch(0.83 0.15 85);
+}
+
+.dark {
+  --input: oklch(0.55 0 0);
+}
+
+.light,
+.colorblind,
+.protanopia,
+.deuteranopia,
+.tritanopia {
+  --input: oklch(0.6 0 0);
 }
 
 @layer base {

@@ -606,7 +606,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
             </div>
           </div>
 
-          <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-error-text">
             {{ submitError }}
           </p>
         </div>

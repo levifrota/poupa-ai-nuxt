@@ -33,6 +33,24 @@ for (const theme of THEMES) {
   });
 }
 
+test("each public page has its own descriptive title (WCAG 2.4.2)", async ({ page }) => {
+  await prepare(page);
+  const titles: string[] = [];
+  for (const { path } of PUBLIC_PAGES) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    titles.push(await page.title());
+  }
+  expect(new Set(titles).size).toBe(PUBLIC_PAGES.length);
+  for (const title of titles) expect(title).toMatch(/Poupa\.ai$/);
+});
+
+test("route changes are announced to screen readers", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/login");
+  await expect(page.locator("#__nuxt-route-announcer, .nuxt-route-announcer, [aria-live][role='alert']").first()).toBeAttached();
+});
+
 test("legal pages have no serious accessibility violations", async ({ page }) => {
   await prepare(page);
   for (const path of ["/privacidade", "/termos"]) {

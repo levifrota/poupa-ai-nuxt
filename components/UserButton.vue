@@ -84,7 +84,7 @@
               <Button
                 type="button"
                 variant="outline"
-                class="w-full justify-start text-destructive hover:text-destructive"
+                class="w-full justify-start text-error-text hover:text-error-text"
                 @click="confirmDeleteAccount"
               >
                 <Icon name="lucide:trash-2" class="mr-2 h-4 w-4" />

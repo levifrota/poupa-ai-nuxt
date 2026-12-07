@@ -42,13 +42,14 @@ async function handleAccept(inviteId: string) {
 
   try {
     processingInviteId.value = inviteId;
+    error.value = null;
     await acceptSharedBudgetInvite(invite, user.value.uid, user.value.email);
     sharedBudgetsStore.removeInvite(inviteId);
     const sharedBudgets = await getSharedBudgetsForUser(user.value.uid);
     sharedBudgetsStore.setSharedBudgets(sharedBudgets);
-  } catch (error) {
-    console.error("Erro ao aceitar convite:", error);
-    alert("Erro ao aceitar convite. Tente novamente.");
+  } catch (err) {
+    console.error("Erro ao aceitar convite:", err);
+    error.value = "Erro ao aceitar convite. Tente novamente.";
   } finally {
     processingInviteId.value = null;
   }
@@ -57,11 +58,12 @@ async function handleAccept(inviteId: string) {
 async function handleDecline(sharedBudgetId: string, inviteId: string) {
   try {
     processingInviteId.value = inviteId;
+    error.value = null;
     await declineSharedBudgetInvite(sharedBudgetId, inviteId);
     sharedBudgetsStore.removeInvite(inviteId);
-  } catch (error) {
-    console.error("Erro ao recusar convite:", error);
-    alert("Erro ao recusar convite. Tente novamente.");
+  } catch (err) {
+    console.error("Erro ao recusar convite:", err);
+    error.value = "Erro ao recusar convite. Tente novamente.";
   } finally {
     processingInviteId.value = null;
   }
@@ -75,7 +77,7 @@ async function handleDecline(sharedBudgetId: string, inviteId: string) {
   >
     <h2 class="text-xl font-semibold mb-4">Convites Pendentes</h2>
 
-    <div v-if="error" role="alert" class="text-red-500 mb-2">{{ error }}</div>
+    <div v-if="error" role="alert" class="text-error-text mb-2">{{ error }}</div>
 
     <div
       v-if="isLoading"

@@ -136,7 +136,7 @@ async function handleMarkAsPaid(transactionId: string) {
         <Button
           size="sm"
           :disabled="processingId === bill.id"
-          :aria-label="`Marcar ${bill.name} como paga`"
+          :aria-label="`Marcar como paga: ${bill.name}`"
           @click="handleMarkAsPaid(bill.id)"
         >
           Marcar como paga

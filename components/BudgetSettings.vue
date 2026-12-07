@@ -90,7 +90,7 @@ onMounted(fetchBudgets);
       <span>Carregando orçamentos...</span>
     </div>
 
-    <p v-else-if="loadError" role="alert" class="text-sm text-red-500">{{ loadError }}</p>
+    <p v-else-if="loadError" role="alert" class="text-sm text-error-text">{{ loadError }}</p>
 
     <form v-else class="space-y-4" @submit.prevent="handleSave">
       <div
@@ -125,7 +125,7 @@ onMounted(fetchBudgets);
           Descartar mudanças
         </Button>
         <output v-if="savedMessage" class="text-sm text-muted-foreground">{{ savedMessage }}</output>
-        <p v-if="saveError" role="alert" class="text-sm text-red-500">{{ saveError }}</p>
+        <p v-if="saveError" role="alert" class="text-sm text-error-text">{{ saveError }}</p>
       </div>
     </form>
   </section>

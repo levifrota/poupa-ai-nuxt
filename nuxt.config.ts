@@ -14,7 +14,7 @@ export default defineNuxtConfig({
         { rel: "icon", type: "image/png", href: "/icon.png" },
       ],
       charset: 'utf-8',
-      viewport: 'width=device-width, initial-scale=1, maximum-scale=2',
+      viewport: 'width=device-width, initial-scale=1',
     },
   },
   components: [

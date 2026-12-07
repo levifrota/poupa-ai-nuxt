@@ -55,7 +55,7 @@
       <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       <span class="ml-2">Carregando transações...</span>
     </div>
-    <div v-else-if="error" role="alert" class="text-red-500 text-center p-4">
+    <div v-else-if="error" role="alert" class="text-error-text text-center p-4">
       {{ error }}
     </div>
     <DataTable
@@ -92,6 +92,8 @@ const error = ref<string | null>(null);
 definePageMeta({
   middleware: 'auth'
 })
+
+useHead({ title: "Transações — Poupa.ai" });
 
 const transactionStore = useTransactionsStore();
 const user = useCurrentUser();

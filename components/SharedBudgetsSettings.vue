@@ -173,7 +173,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
       Convide outras pessoas por e-mail para acompanhar limites de gastos em conjunto.
     </p>
 
-    <div v-if="fetchError" role="alert" class="text-red-500 mb-2">{{ fetchError }}</div>
+    <div v-if="fetchError" role="alert" class="text-error-text mb-2">{{ fetchError }}</div>
 
     <div
       v-if="isLoading"
@@ -280,7 +280,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
           <p
             v-if="inviteErrorByBudgetId[budget.id]"
             role="alert"
-            class="text-sm text-red-500 mt-1"
+            class="text-sm text-error-text mt-1"
           >
             {{ inviteErrorByBudgetId[budget.id] }}
           </p>

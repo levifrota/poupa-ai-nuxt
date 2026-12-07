@@ -63,6 +63,7 @@ const { handleSubmit, resetForm, setValues } = useForm({
 });
 
 const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
 
 watchEffect(() => {
   if (props.accountId) {
@@ -78,6 +79,7 @@ watchEffect(() => {
 const onSubmit = handleSubmit(async (values) => {
   try {
     isSubmitting.value = true;
+    submitError.value = null;
 
     if (!user.value?.uid) {
       console.error("Usuário não autenticado");
@@ -109,7 +111,7 @@ const onSubmit = handleSubmit(async (values) => {
     resetForm();
   } catch (error) {
     console.error("Erro ao salvar conta:", error);
-    alert("Erro ao salvar conta. Tente novamente.");
+    submitError.value = "Erro ao salvar conta. Tente novamente.";
   } finally {
     isSubmitting.value = false;
   }
@@ -164,6 +166,10 @@ const isUpdate = computed(() => !!props.accountId);
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-error-text">
+          {{ submitError }}
+        </p>
 
         <DialogFooter>
           <DialogClose as-child>

@@ -296,7 +296,7 @@ const getDayAriaLabel = (date: DateValue) => {
 <template>
   <div>
     <!-- Mensagem de erro, se houver -->
-    <div v-if="error" role="alert" class="text-red-500 mb-2">{{ error }}</div>
+    <div v-if="error" role="alert" class="text-error-text mb-2">{{ error }}</div>
 
     <!-- Indicador de carregamento -->
     <div v-if="isLoading" role="status" aria-live="polite" class="mb-2">

@@ -77,9 +77,9 @@
           v-if="expense.budget"
           class="text-xs"
           :class="{
-            'text-red-600 dark:text-red-400 font-semibold':
+            'text-error-text font-semibold':
               expense.alertLevel === 'exceeded',
-            'text-amber-600 dark:text-amber-400 font-semibold':
+            'text-warning-text font-semibold':
               expense.alertLevel === 'warning',
             'text-muted-foreground': expense.alertLevel === 'ok',
           }"

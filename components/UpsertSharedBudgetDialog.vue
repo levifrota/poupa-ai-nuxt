@@ -43,6 +43,7 @@ const { handleSubmit, resetForm } = useForm({
 });
 
 const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
 
 const onSubmit = handleSubmit(async (values) => {
   if (!user.value?.uid || !user.value.email) {
@@ -52,6 +53,7 @@ const onSubmit = handleSubmit(async (values) => {
 
   try {
     isSubmitting.value = true;
+    submitError.value = null;
 
     const ownerId = user.value.uid;
     const ownerEmail = user.value.email;
@@ -73,7 +75,7 @@ const onSubmit = handleSubmit(async (values) => {
     resetForm();
   } catch (error) {
     console.error("Erro ao criar orçamento compartilhado:", error);
-    alert("Erro ao criar orçamento compartilhado. Tente novamente.");
+    submitError.value = "Erro ao criar orçamento compartilhado. Tente novamente.";
   } finally {
     isSubmitting.value = false;
   }
@@ -106,6 +108,10 @@ const onSubmit = handleSubmit(async (values) => {
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-error-text">
+          {{ submitError }}
+        </p>
 
         <DialogFooter>
           <DialogClose as-child>

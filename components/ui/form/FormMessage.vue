@@ -11,6 +11,6 @@ const { name, formMessageId } = useFormField()
     :id="formMessageId"
     as="p"
     :name="toValue(name)"
-    class="text-[0.8rem] text-destructive font-medium"
+    class="text-[0.8rem] text-error-text font-medium"
   />
 </template>

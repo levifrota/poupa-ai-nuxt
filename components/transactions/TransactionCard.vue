@@ -55,7 +55,7 @@ const isColorblindTheme = computed(
 const amountColorClass = computed(() => {
   const isExpense = props.transaction.amount < 0;
   if (isColorblindTheme.value) {
-    return isExpense ? "text-amber-700 dark:text-amber-400" : "text-sky-700 dark:text-sky-400";
+    return isExpense ? "text-warning-text" : "text-sky-700 dark:text-sky-400";
   }
   return isExpense ? "text-expense" : "text-income";
 });
@@ -63,16 +63,16 @@ const amountColorClass = computed(() => {
 const typeColorClass = computed(() => {
   if (isColorblindTheme.value) {
     return props.transaction.type === "EXPENSE"
-      ? "text-amber-700 dark:text-amber-400"
+      ? "text-warning-text"
       : props.transaction.type === "DEPOSIT"
         ? "text-sky-700 dark:text-sky-400"
         : "text-purple-600 dark:text-purple-400";
   }
   return props.transaction.type === "EXPENSE"
-    ? "text-red-600 dark:text-red-400"
+    ? "text-error-text"
     : props.transaction.type === "DEPOSIT"
-      ? "text-green-600 dark:text-green-400"
-      : "text-blue-600 dark:text-blue-400";
+      ? "text-success-text"
+      : "text-primary";
 });
 
 const formattedAmount = computed(() => formatCurrency(props.transaction.amount));

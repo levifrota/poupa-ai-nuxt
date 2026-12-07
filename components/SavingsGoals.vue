@@ -182,7 +182,7 @@ watch(goals, notifyGoalDeadlines, { deep: true });
         >
           <div
             class="h-2 rounded-full"
-            :class="goal.isCompleted ? 'bg-green-500' : 'bg-primary'"
+            :class="goal.isCompleted ? 'bg-success-text' : 'bg-primary'"
             :style="{ width: `${goal.percentage}%` }"
           />
         </div>
@@ -194,20 +194,20 @@ watch(goals, notifyGoalDeadlines, { deep: true });
 
         <p
           v-if="goal.isCompleted"
-          class="text-xs text-green-600 dark:text-green-400 font-semibold"
+          class="text-xs text-success-text font-semibold"
         >
           Meta concluída! 🎉
         </p>
         <p
           v-else-if="goal.isOverdue"
-          class="text-xs text-red-600 dark:text-red-400 font-semibold"
+          class="text-xs text-error-text font-semibold"
           role="alert"
         >
           Prazo vencido
         </p>
         <p
           v-else-if="goal.isNearingDeadline"
-          class="text-xs text-amber-600 dark:text-amber-400 font-semibold"
+          class="text-xs text-warning-text font-semibold"
         >
           Prazo se aproximando ({{ goal.daysRemaining }} dia(s) restante(s))
         </p>

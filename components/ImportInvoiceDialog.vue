@@ -231,7 +231,7 @@ async function handleConfirmImport() {
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="errorMessage" role="alert" class="text-sm text-red-500">
+      <div v-if="errorMessage" role="alert" class="text-sm text-error-text">
         {{ errorMessage }}
       </div>
       <output v-if="noticeMessage" class="block text-sm text-muted-foreground">
@@ -269,7 +269,7 @@ async function handleConfirmImport() {
             :disabled="isExtracting"
           />
         </label>
-        <div v-if="passwordError" role="alert" class="text-sm text-red-500">
+        <div v-if="passwordError" role="alert" class="text-sm text-error-text">
           {{ passwordError }}
         </div>
         <Button :disabled="isExtracting || !passwordInput" @click="handlePasswordSubmit">
