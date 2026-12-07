@@ -199,7 +199,7 @@ describe("transactionService", () => {
       expect(whereMock).toHaveBeenCalledWith("date", "<", expect.any(FakeTimestamp));
 
       const endCall = whereMock.mock.calls.find((call) => call[1] === "<");
-      const adjustedEnd: FakeTimestamp = endCall?.[2];
+      const adjustedEnd = endCall?.[2] as InstanceType<typeof FakeTimestamp>;
       expect(adjustedEnd.date.getDate()).toBe(1); // 31 Jan + 1 day = 1 Feb
     });
 

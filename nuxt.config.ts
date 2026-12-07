@@ -54,12 +54,9 @@ export default defineNuxtConfig({
   },
  
   modules: [
-    "@nuxt/content",
     "@nuxt/eslint",
     "@nuxt/fonts",
     "@nuxt/icon",
-    "@nuxt/image",
-    "@nuxt/scripts",
     "shadcn-nuxt",
     "@vite-pwa/nuxt",
     "@pinia/nuxt",
@@ -120,7 +117,7 @@ export default defineNuxtConfig({
   nitro: {
     publicAssets: [
       {
-        baseUrl: '/',
+        baseURL: '/',
         dir: 'public'
       }
     ]

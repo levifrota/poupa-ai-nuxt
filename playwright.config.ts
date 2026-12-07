@@ -3,6 +3,10 @@ import { existsSync } from "node:fs";
 
 export const AUTH_STATE = "e2e/.auth/state.json";
 
+const SYSTEM_CHROMIUM = "/usr/bin/chromium";
+const chromiumPath =
+  process.env.PLAYWRIGHT_CHROMIUM_PATH ?? (existsSync(SYSTEM_CHROMIUM) ? SYSTEM_CHROMIUM : undefined);
+
 export default defineConfig({
   testDir: "./e2e",
   outputDir: "./test-results",
@@ -11,9 +15,10 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
-    // System Chromium avoids downloading browsers; override with PLAYWRIGHT_CHROMIUM_PATH.
+    // Uses system Chromium when present (override with PLAYWRIGHT_CHROMIUM_PATH);
+    // otherwise Playwright's own browser (CI runs `playwright install chromium`).
     launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH ?? "/usr/bin/chromium",
+      executablePath: chromiumPath,
       args: ["--no-sandbox"],
     },
     trace: "retain-on-failure",

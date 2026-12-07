@@ -7,6 +7,7 @@ import { Button } from "~/components/ui/button";
 import { DialogTrigger } from "~/components/ui/dialog";
 import { useMoney } from "~/composables/useMoney";
 import { getTransactions } from "~/service/transactionService";
+import type { Transaction } from "~/constants/transactions";
 import {
   describeChange,
   percentChange,
@@ -25,7 +26,7 @@ const isDialogOpen = ref(false);
 const previous = ref<PeriodSummary | null>(null);
 const comparisonFailed = ref(false);
 
-function handleSubmit(data: { id?: string }) {
+function handleSubmit(data: Transaction) {
   if (data.id) transactionsStore.updateTransaction(data);
   else transactionsStore.addTransaction(data);
 }

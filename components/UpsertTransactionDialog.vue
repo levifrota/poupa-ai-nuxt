@@ -300,13 +300,13 @@ const onSubmit = handleSubmit(
   }
 );
 
-const toggleFlag = (event: Event, update: (value: boolean) => void) => {
-  update((event.target as HTMLInputElement).checked);
+const toggleFlag = (event: Event, update: ((value: boolean) => void) | undefined) => {
+  update?.((event.target as HTMLInputElement).checked);
 };
 
-const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
+const onIsBillChange = (event: Event, update: ((value: boolean) => void) | undefined) => {
   const checked = (event.target as HTMLInputElement).checked;
-  update(checked);
+  update?.(checked);
   // The picker displays today by default; store it so the saved value matches what is shown.
   if (checked && !values.dueDate) setFieldValue("dueDate", new Date());
 };
@@ -335,7 +335,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
                       class="peer sr-only"
                       :value="option.value"
                       :checked="componentField.modelValue === option.value"
-                      @change="componentField['onUpdate:modelValue'](option.value)"
+                      @change="componentField['onUpdate:modelValue']?.(option.value)"
                     />
                     <span
                       class="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-input px-1 text-xs font-medium sm:flex-row sm:gap-2 sm:text-sm peer-checked:border-primary peer-checked:bg-primary peer-checked:font-bold peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
@@ -430,7 +430,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
                       class="w-full"
                       :model-value="componentField.modelValue || new Date()"
                       @update:model-value="
-                        (value) => componentField['onUpdate:modelValue'](value || new Date())
+                        (value) => componentField['onUpdate:modelValue']?.(value || new Date())
                       "
                     />
                   </FormControl>
@@ -581,7 +581,7 @@ const onIsBillChange = (event: Event, update: (value: boolean) => void) => {
                       class="w-full"
                       :model-value="componentField.modelValue || new Date()"
                       @update:model-value="
-                        (value) => componentField['onUpdate:modelValue'](value || new Date())
+                        (value) => componentField['onUpdate:modelValue']?.(value || new Date())
                       "
                     />
                   </FormControl>

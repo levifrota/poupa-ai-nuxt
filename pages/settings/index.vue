@@ -23,7 +23,7 @@
         <div>
           <h3 id="theme-label" class="text-sm font-medium mb-3">Temas Gerais</h3>
           <div class="w-full max-w-xs">
-            <Select v-model="themeStore.theme" @update:model-value="themeStore.setTheme">
+            <Select v-model="themeStore.theme" @update:model-value="handleThemeChange">
               <SelectTrigger class="w-full" aria-labelledby="theme-label">
                 <SelectValue placeholder="Selecione um tema" />
               </SelectTrigger>
@@ -84,7 +84,7 @@
           <div class="w-full max-w-xs">
             <Select
               v-model="fontStore.fontFamily"
-              @update:model-value="fontStore.setFontFamily"
+              @update:model-value="handleFontFamilyChange"
             >
               <SelectTrigger class="w-full" aria-labelledby="font-family-label">
                 <SelectValue placeholder="Selecione um tipo de fonte" />
@@ -112,7 +112,7 @@
           <div class="w-full max-w-xs">
             <Select
               v-model="fontStore.fontSize"
-              @update:model-value="fontStore.setFontSize"
+              @update:model-value="handleFontSizeChange"
             >
               <SelectTrigger class="w-full" aria-labelledby="font-size-label">
                 <SelectValue placeholder="Selecione um tamanho de fonte" />
@@ -207,6 +207,8 @@ import SharedBudgetsSettings from "~/components/SharedBudgetsSettings.vue";
 import TelegramLinkSettings from "~/components/TelegramLinkSettings.vue";
 import CookiePreferencesSettings from "~/components/CookiePreferencesSettings.vue";
 import { CURRENCY_OPTIONS, CurrencyCode } from "~/constants/currencies";
+import type { Theme } from "~/composables/useThemeStore";
+import type { FontFamily, FontSize } from "~/composables/useFontStore";
 
 definePageMeta({
   middleware: "auth",
@@ -229,6 +231,10 @@ const sections = [
   { id: "privacidade", label: "Privacidade" },
   { id: "ajuda", label: "Ajuda" },
 ];
+
+const handleThemeChange = (value: unknown) => themeStore.setTheme(value as Theme);
+const handleFontFamilyChange = (value: unknown) => fontStore.setFontFamily(value as FontFamily);
+const handleFontSizeChange = (value: unknown) => fontStore.setFontSize(value as FontSize);
 
 const handleCurrencyChange = (value: unknown) => {
   const currency = value as CurrencyCode;

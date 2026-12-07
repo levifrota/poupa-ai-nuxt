@@ -191,7 +191,7 @@ const isUpdate = computed(() => !!props.goalId);
               <DatePicker
                 :model-value="componentField.modelValue || new Date()"
                 @update:model-value="
-                  (value) => componentField['onUpdate:modelValue'](value || new Date())
+                  (value) => componentField['onUpdate:modelValue']?.(value || new Date())
                 "
               />
             </FormControl>

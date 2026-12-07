@@ -60,7 +60,7 @@ async function handleGenerateReportClick() {
       endDate: endDateISO,
     });
 
-    report.value = DOMPurify.sanitize(marked.parse(aiReport));
+    report.value = DOMPurify.sanitize(await marked.parse(aiReport));
   } catch (error) {
     console.error("Erro completo:", error);
     report.value = null;

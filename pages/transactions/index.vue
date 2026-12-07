@@ -40,7 +40,6 @@
         />
         <UpsertTransactionDialog
           :is-open="isUpsertTransactionDialogOpen"
-          :default-values="selectedTransaction"
           :transaction-id="selectedTransaction?.id"
           @update:is-open="handleDialogClose"
           @submit="handleSubmit"
@@ -77,7 +76,11 @@ import { Button } from '~/components/ui/button/index.js';
 import { DialogTrigger } from '~/components/ui/dialog/index.js';
 import { columns, type Transaction } from '~/components/transactions/columns.js';
 import { useTransactionsStore } from '~/stores/transactions.js';
-import { TRANSACTION_CATEGORY_LABELS, type TransactionCategory } from '~/constants/transactions.js';
+import {
+  TRANSACTION_CATEGORY_LABELS,
+  type Transaction as StoreTransaction,
+  type TransactionCategory,
+} from '~/constants/transactions.js';
 import { deleteTransaction, getTransactions } from '~/service/transactionService.js';
 import { useCurrentUser } from 'vuefire';
 import { downloadTransactionsCsv } from '~/lib/exportTransactions.js';
@@ -118,7 +121,7 @@ async function fetchTransactions() {
   }
 }
 
-function handleSubmit(data) {
+function handleSubmit(data: StoreTransaction) {
   if (data.id) {
     transactionStore.updateTransaction(data);
   } else {
@@ -135,15 +138,15 @@ function handleDialogClose(isOpen: boolean) {
 }
 
 // Função para lidar com edição de transação
-function handleEditTransaction(event: CustomEvent) {
-  const { transaction } = event.detail;
+function handleEditTransaction(event: Event) {
+  const { transaction } = (event as CustomEvent<{ transaction: Transaction }>).detail;
   selectedTransaction.value = transaction;
   isUpsertTransactionDialogOpen.value = true;
 }
 
 // Função para lidar com exclusão de transação
-async function handleDeleteTransaction(event: CustomEvent) {
-  const { transaction } = event.detail;
+async function handleDeleteTransaction(event: Event) {
+  const { transaction } = (event as CustomEvent<{ transaction: Transaction }>).detail;
 
   if (confirm(`Tem certeza que deseja excluir a transação "${transaction.name}"?`)) {
     try {
