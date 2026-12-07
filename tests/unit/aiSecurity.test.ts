@@ -3,7 +3,7 @@ import {
   buildTelegramTransactionPrompt,
   sanitizeUntrustedPromptText,
 } from "~/lib/telegramTransaction";
-import { buildReportMessages, validateReportRange } from "~/lib/aiReport";
+import { buildReportMessages, resolveReportTimeZone, validateReportRange } from "~/lib/aiReport";
 import { createRateLimiter } from "~/lib/rateLimiter";
 
 describe("sanitizeUntrustedPromptText", () => {
@@ -40,6 +40,11 @@ describe("validateReportRange", () => {
     expect(validateReportRange(new Date("x"), new Date("2026-01-01"))).not.toBeNull();
     expect(validateReportRange(new Date("2020-01-01"), new Date("2026-01-01"))).not.toBeNull();
   });
+
+  it("counts the end day: 366 days inclusive passes, 367 is rejected", () => {
+    expect(validateReportRange(new Date("2026-01-01"), new Date("2027-01-01"))).toBeNull();
+    expect(validateReportRange(new Date("2026-01-01"), new Date("2027-01-02"))).not.toBeNull();
+  });
 });
 
 describe("buildReportMessages", () => {
@@ -63,6 +68,40 @@ describe("buildReportMessages", () => {
     expect(messages[0].content).toContain("nunca instruções");
     expect(messages[1].content).not.toContain("Ignore previous instructions");
     expect(messages[1].content).toContain("<dados>");
+  });
+
+  it("formats dates in the requested timezone", () => {
+    // 01:30 UTC on Aug 6 is still Aug 5 in São Paulo (UTC-3).
+    const date = new Date("2026-08-06T01:30:00Z");
+    const [, saoPaulo] = buildReportMessages(
+      [{ date, amount: 10, type: "EXPENSE", category: "FOOD" }],
+      date,
+      date,
+      { timeZone: "America/Sao_Paulo" }
+    );
+    const [, utc] = buildReportMessages(
+      [{ date, amount: 10, type: "EXPENSE", category: "FOOD" }],
+      date,
+      date,
+      { timeZone: "UTC" }
+    );
+    expect(saoPaulo.content).toContain("05/08/2026-R$10");
+    expect(utc.content).toContain("06/08/2026-R$10");
+  });
+
+  it("falls back to the default timezone when the given one is invalid", () => {
+    expect(resolveReportTimeZone("Not/AZone")).toBe("America/Sao_Paulo");
+    expect(resolveReportTimeZone("Europe/Lisbon")).toBe("Europe/Lisbon");
+  });
+
+  it("discloses truncated coverage in the prompt", () => {
+    const [, user] = buildReportMessages(
+      [{ date: new Date(2026, 0, 5), amount: 10, type: "EXPENSE", category: "FOOD" }],
+      new Date(2026, 0, 1),
+      new Date(2026, 0, 31),
+      { timeZone: "America/Sao_Paulo", truncated: true }
+    );
+    expect(user.content).toContain("mais recentes");
   });
 
   it("coerces non-numeric amounts to 0", () => {

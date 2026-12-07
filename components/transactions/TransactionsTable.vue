@@ -9,10 +9,13 @@ import {
 
 // A busca/filtro é resolvida em DataTable.vue (compartilhada com a
 // visualização em cards no mobile), então este componente só cuida da
-// ordenação e renderização da tabela para desktop.
+// ordenação e renderização da tabela para desktop. Recebe todas as linhas
+// filtradas e limita a exibição depois de ordenar, para que a ordenação
+// considere o conjunto completo e não apenas a primeira página.
 const props = defineProps<{
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  visibleCount: number;
 }>();
 
 const sorting = ref<SortingState>([{ id: "date", desc: true }]);
@@ -38,6 +41,8 @@ const table = useVueTable({
         : updaterOrValue;
   },
 });
+
+const visibleRows = computed(() => table.getRowModel().rows.slice(0, props.visibleCount));
 
 defineExpose({ table });
 
@@ -87,9 +92,9 @@ const sortIcon = (state: false | "asc" | "desc") =>
         </TableRow>
       </TableHeader>
       <TableBody>
-        <template v-if="table.getRowModel().rows?.length">
+        <template v-if="visibleRows.length">
           <TableRow
-            v-for="row in table.getRowModel().rows"
+            v-for="row in visibleRows"
             :key="row.id"
             :data-state="row.getIsSelected() && 'selected'"
           >

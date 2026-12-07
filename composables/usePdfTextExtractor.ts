@@ -18,6 +18,20 @@ export function usePdfTextExtractor() {
   const error = ref<string | null>(null);
 
   let pendingData: ArrayBuffer | undefined;
+  let operationId = 0;
+  let activeTask: { destroy(): Promise<void> } | undefined;
+
+  /**
+   * Invalidates any in-flight extraction (so its result is dropped) and
+   * destroys its PDF loading task. Returns the id of the new operation.
+   */
+  function beginOperation(): number {
+    operationId += 1;
+    const task = activeTask;
+    activeTask = undefined;
+    task?.destroy().catch(() => undefined);
+    return operationId;
+  }
 
   async function loadPdfJs() {
     const pdfjsLib = await import("pdfjs-dist");
@@ -28,11 +42,17 @@ export function usePdfTextExtractor() {
     return pdfjsLib;
   }
 
-  async function extractPages(data: ArrayBuffer, password?: string): Promise<string[]> {
+  async function extractPages(
+    data: ArrayBuffer,
+    operation: number,
+    password?: string
+  ): Promise<string[]> {
     const pdfjsLib = await loadPdfJs();
+    if (operation !== operationId) return [];
     // pdf.js may transfer (detach) the buffer to its worker; pass a copy so a
     // password retry can reuse the original bytes.
     const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(data.slice(0)), password });
+    activeTask = loadingTask;
 
     try {
       const pdf = await loadingTask.promise;
@@ -40,6 +60,7 @@ export function usePdfTextExtractor() {
       const pageLimit = Math.min(pdf.numPages, MAX_INVOICE_PAGES);
 
       for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber++) {
+        if (operation !== operationId) return pages;
         const page = await pdf.getPage(pageNumber);
         try {
           const content = await page.getTextContent();
@@ -51,6 +72,7 @@ export function usePdfTextExtractor() {
       return pages;
     } finally {
       // Frees the worker, parsed document and decoded fonts even on errors.
+      if (activeTask === loadingTask) activeTask = undefined;
       await loadingTask.destroy();
     }
   }
@@ -100,6 +122,7 @@ export function usePdfTextExtractor() {
   async function extractText(file: File): Promise<string[] | undefined> {
     if (import.meta.server) return undefined;
 
+    const operation = beginOperation();
     error.value = null;
     passwordError.value = null;
     needsPassword.value = false;
@@ -107,11 +130,14 @@ export function usePdfTextExtractor() {
 
     try {
       const data = await file.arrayBuffer();
+      if (operation !== operationId) return undefined;
       pendingData = data;
-      const pages = await extractPages(data);
+      const pages = await extractPages(data, operation);
+      if (operation !== operationId) return undefined;
       pendingData = undefined;
       return pages;
     } catch (err) {
+      if (operation !== operationId) return undefined;
       if (isPasswordException(err)) {
         needsPassword.value = true;
         return undefined;
@@ -120,7 +146,7 @@ export function usePdfTextExtractor() {
       pendingData = undefined;
       return undefined;
     } finally {
-      isExtracting.value = false;
+      if (operation === operationId) isExtracting.value = false;
     }
   }
 
@@ -131,15 +157,18 @@ export function usePdfTextExtractor() {
   async function submitPassword(password: string): Promise<string[] | undefined> {
     if (!pendingData) return undefined;
 
+    const operation = beginOperation();
     passwordError.value = null;
     isExtracting.value = true;
 
     try {
-      const pages = await extractPages(pendingData, password);
+      const pages = await extractPages(pendingData, operation, password);
+      if (operation !== operationId) return undefined;
       needsPassword.value = false;
       pendingData = undefined;
       return pages;
     } catch (err) {
+      if (operation !== operationId) return undefined;
       if (isPasswordException(err)) {
         passwordError.value = "Senha incorreta. Tente novamente.";
         return undefined;
@@ -149,12 +178,13 @@ export function usePdfTextExtractor() {
       needsPassword.value = false;
       return undefined;
     } finally {
-      isExtracting.value = false;
+      if (operation === operationId) isExtracting.value = false;
     }
   }
 
-  /** Discards any in-memory PDF bytes and resets all reactive state. */
+  /** Cancels any in-flight extraction, discards the in-memory PDF bytes and resets all reactive state. */
   function reset() {
+    beginOperation();
     pendingData = undefined;
     isExtracting.value = false;
     needsPassword.value = false;

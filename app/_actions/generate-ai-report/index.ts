@@ -15,7 +15,7 @@ const generateAiReport = async ({ startDate, endDate }: GenerateAiReportSchema) 
     const response = await $fetch<{ report: string }>("/api/ai/report", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
-      body: validatedData,
+      body: { ...validatedData, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
     });
 
     return response.report;

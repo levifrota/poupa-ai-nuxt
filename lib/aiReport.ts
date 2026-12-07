@@ -25,10 +25,36 @@ export function validateReportRange(start: Date, end: Date): string | null {
   if (start > end) {
     return "A data de início deve ser anterior ou igual à data de fim";
   }
-  if ((end.getTime() - start.getTime()) / DAY_MS > MAX_REPORT_RANGE_DAYS) {
+  // The end day is inclusive, so a range spans one more day than the raw difference.
+  if ((end.getTime() - start.getTime()) / DAY_MS + 1 > MAX_REPORT_RANGE_DAYS) {
     return "O período do relatório deve ter no máximo 1 ano";
   }
   return null;
+}
+
+export const DEFAULT_REPORT_TIME_ZONE = "America/Sao_Paulo";
+
+/** Returns the timezone if it is a valid IANA name, otherwise the default. */
+export function resolveReportTimeZone(timeZone: string | undefined): string {
+  if (!timeZone) return DEFAULT_REPORT_TIME_ZONE;
+  try {
+    new Intl.DateTimeFormat("pt-BR", { timeZone });
+    return timeZone;
+  } catch {
+    return DEFAULT_REPORT_TIME_ZONE;
+  }
+}
+
+function formatReportDate(date: Date, timeZone: string): string {
+  return date.toLocaleDateString("pt-BR", { timeZone });
+}
+
+export function buildTruncationNotice(oldestIncluded: Date, timeZone: string): string {
+  return (
+    `Atenção: o período tem mais de ${MAX_REPORT_TRANSACTIONS} transações. Apenas as ` +
+    `${MAX_REPORT_TRANSACTIONS} mais recentes foram analisadas (a partir de ` +
+    `${formatReportDate(oldestIncluded, timeZone)}).`
+  );
 }
 
 export const REPORT_SYSTEM_PROMPT =
@@ -45,8 +71,19 @@ export const REPORT_SYSTEM_PROMPT =
 export function buildReportMessages(
   transactions: ReportTransaction[],
   start: Date,
-  end: Date
+  end: Date,
+  options: { timeZone?: string; truncated?: boolean } = {}
 ): ChatMessage[] {
+  const timeZone = resolveReportTimeZone(options.timeZone);
+  const oldest = transactions.reduce<Date | undefined>(
+    (min, transaction) => (!min || transaction.date < min ? transaction.date : min),
+    undefined
+  );
+  const truncationNote =
+    options.truncated && oldest
+      ? `${buildTruncationNotice(oldest, timeZone)} Considere que os totais cobrem apenas esse intervalo. `
+      : "";
+
   const lines = transactions
     .map((transaction) => {
       const typeLabel =
@@ -57,13 +94,14 @@ export function buildReportMessages(
       const amount = Number(transaction.amount);
       const safeAmount = Number.isFinite(amount) ? amount : 0;
 
-      return `${transaction.date.toLocaleDateString("pt-BR")}-R$${safeAmount}-${typeLabel}-${categoryLabel}`;
+      return `${formatReportDate(transaction.date, timeZone)}-R$${safeAmount}-${typeLabel}-${categoryLabel}`;
     })
     .join(";");
 
   const content =
     `Gere um relatório com insights, dicas e orientações para melhorar minha vida financeira. ` +
-    `Período analisado: ${start.toLocaleDateString("pt-BR")} a ${end.toLocaleDateString("pt-BR")}. ` +
+    `Período analisado: ${formatReportDate(start, timeZone)} a ${formatReportDate(end, timeZone)}. ` +
+    truncationNote +
     `Cada transação segue o formato {DATA}-{VALOR}-{TIPO}-{CATEGORIA}, separadas por ponto e vírgula.\n` +
     `<dados>${lines}</dados>\n` +
     `Se não houver dados suficientes, responda apenas: "Não tenho dados suficientes para gerar um relatório. Por favor, forneça mais informações."`;

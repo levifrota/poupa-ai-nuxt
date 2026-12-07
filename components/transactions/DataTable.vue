@@ -151,7 +151,7 @@ const fieldClass =
     </form>
 
     <!-- Tabela (desktop) -->
-    <TransactionsTable v-if="!isMobile" :columns="columns" :data="pagedData" />
+    <TransactionsTable v-if="!isMobile" :columns="columns" :data="filteredData" :visible-count="visibleCount" />
 
     <!-- Cards agrupados por dia (mobile) -->
     <div v-else class="space-y-5">

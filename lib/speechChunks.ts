@@ -9,7 +9,8 @@ export function splitTextForSpeech(text: string, maxLength = 200): string[] {
     return [];
   }
 
-  const sentences = normalized.match(/[^.!?\n]+[.!?]*|\n/g) ?? [normalized];
+  // A period between digits (1.234,56) is a thousands separator, not a sentence end.
+  const sentences = normalized.match(/(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]*|\n/g) ?? [normalized];
   const chunks: string[] = [];
   let current = "";
 

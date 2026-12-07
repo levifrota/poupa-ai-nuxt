@@ -108,12 +108,12 @@ test.describe("AI report", () => {
     await page.getByRole("button", { name: "Relatório IA, abrir diálogo" }).click();
     const dialog = page.getByRole("dialog", { name: "Relatório IA" });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Gerar novo relatório de IA" }).click();
+    await dialog.getByRole("button", { name: "Gerar Relatório" }).click();
 
     await expect(dialog.getByText("Você gastou pouco.")).toBeVisible();
     expect(authorization).toMatch(/^Bearer .+/);
     expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
-    await expect(dialog.getByRole("button", { name: "Baixar relatório em PDF" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Baixar PDF" })).toBeVisible();
   });
 
   test("shows rate-limit and server errors as text", async ({ page }) => {
@@ -123,7 +123,7 @@ test.describe("AI report", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Relatório IA, abrir diálogo" }).click();
     const dialog = page.getByRole("dialog", { name: "Relatório IA" });
-    await dialog.getByRole("button", { name: "Gerar novo relatório de IA" }).click();
+    await dialog.getByRole("button", { name: "Gerar Relatório" }).click();
     await expect(dialog.getByRole("alert")).toContainText("Limite de relatórios atingido");
   });
 

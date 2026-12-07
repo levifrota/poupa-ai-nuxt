@@ -58,8 +58,9 @@ async function handleSave() {
 
   const results = await Promise.allSettled(
     changedCategories.value.map(async (category: TransactionCategory) => {
-      await setBudget(uid, category, draft.value[category] ?? 0);
-      budgetsStore.setBudget(category, draft.value[category] ?? 0);
+      const limit = draft.value[category] ?? 0;
+      await setBudget(uid, category, limit);
+      budgetsStore.setBudget(category, limit);
     })
   );
 

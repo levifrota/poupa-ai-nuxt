@@ -21,4 +21,8 @@ describe("splitTextForSpeech", () => {
     const chunks = splitTextForSpeech("palavra ".repeat(60).trim(), 50);
     expect(chunks.every((c) => c.length <= 50)).toBe(true);
   });
+
+  it("does not split numbers at thousands separators", () => {
+    expect(splitTextForSpeech("O total foi R$ 1.234,56.")).toEqual(["O total foi R$ 1.234,56."]);
+  });
 });

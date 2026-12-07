@@ -1,7 +1,7 @@
 <template>
   <ScrollArea class="rounded-xl border bg-card p-4 sm:p-6">
     <CardHeader class="px-0 pt-0">
-      <h2 id="trend-title" class="text-lg font-semibold">Gastos por categoria</h2>
+      <h2 class="text-lg font-semibold">Gastos por categoria</h2>
     </CardHeader>
 
     <div

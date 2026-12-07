@@ -68,7 +68,11 @@ const allSelected = computed(
   () => rows.value.length > 0 && rows.value.every((row) => row.selected)
 );
 
+// Bumped on every reset or new extraction so results from a superseded one are ignored.
+let sessionId = 0;
+
 function resetAll() {
+  sessionId += 1;
   step.value = "select";
   rows.value = [];
   errorMessage.value = null;
@@ -141,7 +145,9 @@ async function handleFileChange(event: Event) {
     return;
   }
 
+  const session = ++sessionId;
   const pages = await extractText(file);
+  if (session !== sessionId) return;
 
   if (needsPassword.value) {
     step.value = "password";
@@ -156,7 +162,9 @@ async function handleFileChange(event: Event) {
 }
 
 async function handlePasswordSubmit() {
+  const session = ++sessionId;
   const pages = await submitPassword(passwordInput.value);
+  if (session !== sessionId) return;
   passwordInput.value = "";
 
   if (pages) {

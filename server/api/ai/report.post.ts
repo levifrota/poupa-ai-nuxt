@@ -5,6 +5,8 @@ import {
   MAX_REPORT_OUTPUT_TOKENS,
   MAX_REPORT_TRANSACTIONS,
   buildReportMessages,
+  buildTruncationNotice,
+  resolveReportTimeZone,
   validateReportRange,
   type ReportTransaction,
 } from "~/lib/aiReport.js";
@@ -15,6 +17,7 @@ import { requireAuthUserId } from "~/server/utils/verifyAuth.js";
 const bodySchema = z.object({
   startDate: z.string().max(40),
   endDate: z.string().max(40),
+  timeZone: z.string().max(64).optional(),
 });
 
 const limiter = createRateLimiter(10, 60 * 60 * 1000);
@@ -50,6 +53,8 @@ export default defineEventHandler(async (event): Promise<{ report: string }> => 
     throw createError({ statusCode: 500, statusMessage: "IA não configurada no servidor" });
   }
 
+  const timeZone = resolveReportTimeZone(parsed.data.timeZone);
+
   const endExclusive = new Date(end);
   endExclusive.setDate(endExclusive.getDate() + 1);
 
@@ -61,10 +66,12 @@ export default defineEventHandler(async (event): Promise<{ report: string }> => 
       .where("date", ">=", start)
       .where("date", "<", endExclusive)
       .orderBy("date", "desc")
-      .limit(MAX_REPORT_TRANSACTIONS)
+      .limit(MAX_REPORT_TRANSACTIONS + 1)
       .get();
 
-    const transactions: ReportTransaction[] = snapshot.docs.map((doc) => {
+    // One extra document tells us the period was cut off at the cap.
+    const truncated = snapshot.docs.length > MAX_REPORT_TRANSACTIONS;
+    const transactions: ReportTransaction[] = snapshot.docs.slice(0, MAX_REPORT_TRANSACTIONS).map((doc) => {
       const data = doc.data();
       return {
         date: data.date?.toDate?.() ?? new Date(),
@@ -74,11 +81,16 @@ export default defineEventHandler(async (event): Promise<{ report: string }> => 
       };
     });
 
-    const body = buildGeminiRequestBody(buildReportMessages(transactions, start, end));
+    const body = buildGeminiRequestBody(buildReportMessages(transactions, start, end, { timeZone, truncated }));
     body.generationConfig = { maxOutputTokens: MAX_REPORT_OUTPUT_TOKENS, temperature: 0.4 };
 
     const response = await callGemini(apiKey, body);
-    return { report: extractGeminiText(response) };
+    const report = extractGeminiText(response);
+    const oldest = transactions[transactions.length - 1]?.date;
+    // Appended server-side so the notice shows even if the model omits it.
+    return {
+      report: truncated && oldest ? `${report}\n\n> ${buildTruncationNotice(oldest, timeZone)}` : report,
+    };
   } catch (error) {
     console.error("Erro ao gerar relatório de IA:", error instanceof Error ? error.message : "desconhecido");
     throw createError({

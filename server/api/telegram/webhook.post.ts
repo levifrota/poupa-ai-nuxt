@@ -178,11 +178,14 @@ async function handleTransactionMessage(
       .map((doc) => doc.ref.delete())
   );
 
+  // `expiresAt` backs a Firestore TTL policy (collection `telegramPendingTransactions`,
+  // field `expiresAt`) that removes abandoned records even if the chat goes silent.
   const pendingRef = await db.collection("telegramPendingTransactions").add({
     uid: linkData.uid,
     chatId,
     ...parsed,
     createdAt: FieldValue.serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + TELEGRAM_PENDING_TTL_MS),
   });
 
   await sendTelegramMessage(botToken, chatId, buildTelegramConfirmationText(parsed), {
