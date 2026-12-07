@@ -23,7 +23,11 @@ onboardingStore.checkOnboardingStatus();
 watch(
   user,
   (newUser) => {
-    if (newUser && !onboardingStore.hasCompletedOnboarding && isAllowed("functionality")) {
+    if (
+      newUser &&
+      !onboardingStore.hasCompletedOnboarding &&
+      isAllowed("functionality")
+    ) {
       // Aguardar um pouco para garantir que a página carregou
       setTimeout(() => {
         onboardingStore.startOnboarding();
