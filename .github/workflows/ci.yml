@@ -97,15 +97,15 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Known pre-existing vulnerabilities exist; report without blocking.
-    continue-on-error: true
+    # Known pre-existing vulnerabilities (some without a fix) exist; report only.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm audit --omit=dev --audit-level=high
+      - name: Report vulnerabilities (non-blocking)
+        run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit found high/critical vulnerabilities"
 
   dependency-review:
     if: github.event_name == 'pull_request'
