@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { buildGeminiPartsRequest, callGemini, extractGeminiText } from "~/lib/gemini.js";
+import { buildGeminiPartsRequest, callGemini, extractGeminiText, GeminiApiError } from "~/lib/gemini.js";
 import {
   buildTelegramConfirmationText,
   buildTelegramTransactionPrompt,
@@ -151,11 +151,23 @@ async function handleTransactionMessage(
     return;
   }
 
+  if (!geminiApiKey) {
+    console.error("NUXT_GEMINI_API_KEY não está configurada no ambiente do servidor.");
+  }
+
   let parsed: ParsedTelegramTransaction;
   try {
     parsed = await parseTransactionFromMessage(geminiApiKey, botToken, message);
   } catch (error) {
     console.error("Erro ao interpretar transação via Telegram:", error);
+    if (error instanceof GeminiApiError || !geminiApiKey) {
+      await sendTelegramMessage(
+        botToken,
+        chatId,
+        "⚠️ O serviço de IA está indisponível no momento. Tente novamente em instantes."
+      );
+      return;
+    }
     await sendTelegramMessage(
       botToken,
       chatId,

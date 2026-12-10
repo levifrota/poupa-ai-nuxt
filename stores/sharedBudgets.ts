@@ -16,7 +16,7 @@ export const useSharedBudgetsStore = defineStore("sharedBudgets", () => {
   }
 
   function addSharedBudget(budget: SharedBudget) {
-    sharedBudgets.value = [...sharedBudgets.value, budget];
+    sharedBudgets.value = [...sharedBudgets.value.filter((b) => b.id !== budget.id), budget];
   }
 
   function removeSharedBudget(sharedBudgetId: string) {

@@ -81,7 +81,7 @@ test.describe("budgets", () => {
   test("need an explicit save and persist after reload", async ({ page }) => {
     await page.goto("/settings#orcamentos");
     const save = page.getByRole("button", { name: "Salvar orçamentos" });
-    const input = page.getByRole("textbox", { name: "Limite mensal para Alimentação" });
+    const input = page.getByRole("textbox", { name: "Limite mensal para Alimentação", exact: true });
 
     await expect(save).toBeDisabled();
     await input.fill("5000");
@@ -94,9 +94,9 @@ test.describe("budgets", () => {
     await expect(page.getByText("Orçamentos salvos.")).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole("textbox", { name: "Limite mensal para Alimentação" })).toHaveValue(/50,00/);
+    await expect(page.getByRole("textbox", { name: "Limite mensal para Alimentação", exact: true })).toHaveValue(/50,00/);
 
-    await page.getByRole("textbox", { name: "Limite mensal para Alimentação" }).fill("0");
+    await page.getByRole("textbox", { name: "Limite mensal para Alimentação", exact: true }).fill("0");
     await page.getByRole("button", { name: "Salvar orçamentos" }).click();
     await expect(page.getByText("Orçamentos salvos.")).toBeVisible();
   });

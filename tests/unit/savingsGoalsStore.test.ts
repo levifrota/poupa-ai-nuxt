@@ -52,6 +52,15 @@ describe("useSavingsGoalsStore", () => {
     expect(store.goals[1].name).toBe("Carro");
   });
 
+  it("does not duplicate a goal that a fetch already loaded", () => {
+    const store = useSavingsGoalsStore();
+    store.setGoals([buildGoal({ id: "goal-1" })]);
+    store.addGoal(buildGoal({ id: "goal-1", currentAmount: 300 }));
+
+    expect(store.goals).toHaveLength(1);
+    expect(store.goals[0].currentAmount).toBe(300);
+  });
+
   it("updates an existing goal by id", () => {
     const store = useSavingsGoalsStore();
     store.setGoals([buildGoal({ id: "goal-1", currentAmount: 200 })]);

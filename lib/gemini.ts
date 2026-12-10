@@ -89,25 +89,43 @@ export function extractGeminiText(response: GeminiResponse): string {
   return text;
 }
 
+export class GeminiApiError extends Error {
+  constructor(public readonly status: number, detail: string) {
+    super(`Gemini API respondeu com status ${status}: ${detail}`);
+  }
+}
+
+const RETRYABLE_STATUSES = new Set([429, 500, 503]);
+const MAX_GEMINI_ATTEMPTS = 3;
+
 /**
- * Calls the Gemini `generateContent` REST endpoint.
+ * Calls the Gemini `generateContent` REST endpoint, retrying transient
+ * overload errors (429/500/503) with a short backoff.
  */
 export async function callGemini(
   apiKey: string,
   body: GeminiRequestBody
 ): Promise<GeminiResponse> {
-  const response = await fetch(GEMINI_API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-goog-api-key": apiKey,
-    },
-    body: JSON.stringify(body),
-  });
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(GEMINI_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+    });
 
-  if (!response.ok) {
-    throw new Error(`Gemini API respondeu com status ${response.status}`);
+    if (response.ok) {
+      return response.json();
+    }
+
+    if (RETRYABLE_STATUSES.has(response.status) && attempt < MAX_GEMINI_ATTEMPTS) {
+      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+      continue;
+    }
+
+    const detail = (await response.text().catch(() => "")).slice(0, 300);
+    throw new GeminiApiError(response.status, detail);
   }
-
-  return response.json();
 }

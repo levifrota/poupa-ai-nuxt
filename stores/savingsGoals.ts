@@ -15,7 +15,8 @@ export const useSavingsGoalsStore = defineStore("savingsGoals", () => {
   }
 
   function addGoal(goal: SavingsGoal) {
-    goals.value = [...goals.value, goal];
+    // A fetch that finishes after the write may already include the new goal.
+    goals.value = [...goals.value.filter((g) => g.id !== goal.id), goal];
   }
 
   function updateGoal(goal: SavingsGoal) {

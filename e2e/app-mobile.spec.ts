@@ -170,7 +170,8 @@ test.describe("slow and offline networks", () => {
     await page.route("**/api/ai/report", (route) => route.abort());
     await page.goto("/");
     await page.getByRole("button", { name: "Relatório IA, abrir diálogo" }).click();
-    await page.getByRole("button", { name: "Gerar novo relatório de IA" }).click();
-    await expect(page.getByRole("dialog", { name: "Relatório IA" }).getByRole("alert")).toContainText(/Não foi possível/);
+    const dialog = page.getByRole("dialog", { name: "Relatório IA" });
+    await dialog.getByRole("button", { name: "Gerar Relatório" }).click();
+    await expect(dialog.getByRole("alert")).toContainText(/Não foi possível/);
   });
 });

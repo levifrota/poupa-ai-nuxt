@@ -124,7 +124,7 @@ test.describe("transaction dialog", () => {
       await page.goto("/");
       const bills = page.getByRole("list", { name: "Contas a pagar próximas do vencimento" });
       await expect(bills.getByText(name)).toBeVisible();
-      await page.getByRole("button", { name: `Marcar ${name} como paga` }).click();
+      await page.getByRole("button", { name: `Marcar como paga: ${name}` }).click();
       await expect(bills.getByText(name)).toHaveCount(0);
     } finally {
       await deleteTransactionByName(page, name);

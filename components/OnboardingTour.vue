@@ -244,6 +244,7 @@ const MOBILE_BREAKPOINT = 1024;
 const FOOTER_BREAKPOINT = 768;
 const CARD_MARGIN = 16;
 const SPOTLIGHT_PADDING = 8;
+const MAX_REVEAL_ATTEMPTS = 3;
 const FOOTER_SELECTOR = '[aria-label="Navegação principal"]';
 
 const router = useRouter();
@@ -302,15 +303,17 @@ const footerHeight = () =>
   usesFooter() ? (document.querySelector(FOOTER_SELECTOR)?.getBoundingClientRect().height ?? 0) : 0;
 
 /** Resolves once the scroll position stops changing (or after `maxMs`). */
-const waitForScrollEnd = (maxMs = 700) =>
+const waitForScrollEnd = (maxMs = 1500) =>
   new Promise<void>((resolve) => {
     let last = window.scrollY;
     let still = 0;
     const start = performance.now();
     const tick = () => {
+      const elapsed = performance.now() - start;
       still = window.scrollY === last ? still + 1 : 0;
       last = window.scrollY;
-      if (still >= 3 || performance.now() - start > maxMs) resolve();
+      // A smooth scroll can take a few frames to start moving, so ignore early stillness.
+      if ((still >= 3 && elapsed > 120) || elapsed > maxMs) resolve();
       else requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -391,6 +394,11 @@ const observeTarget = () => {
   if (targetElement && !isBodyTarget(targetElement)) resizeObserver.observe(targetElement);
 };
 
+/** Extra scroll room so targets at the very end of the page can rise above the bottom sheet. */
+const reserveSheetSpace = (height: number) => {
+  document.documentElement.style.paddingBottom = height > 0 ? `${height + CARD_MARGIN}px` : "";
+};
+
 /** Brings the target into view, clear of the card, then positions everything. */
 const updatePositions = async () => {
   if (!onboardingStore.isOnboardingActive || !currentStepConfig.value) return;
@@ -407,24 +415,29 @@ const updatePositions = async () => {
   await nextTick();
   positionOnly();
   observeTarget();
+  reserveSheetSpace(isMobile.value ? (cardRef.value?.getBoundingClientRect().height ?? 0) : 0);
 
   const target = targetElement;
   if (!target || isBodyTarget(target)) {
     if (isBodyTarget(target)) {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      const animate = !prefersReducedMotion() && window.scrollY < viewportSize().height;
+      window.scrollTo({ top: 0, behavior: animate ? "smooth" : "auto" });
     }
     return;
   }
   // Footer items are fixed to the bottom of the screen and never need scrolling.
   if (usesFooter() && currentStepConfig.value.footerTarget) return;
 
-  const viewport = viewportSize();
-  const sheetHeight = isMobile.value ? (cardRef.value?.getBoundingClientRect().height ?? 0) : 0;
-  const visibleBottom = viewport.height - footerHeight() - sheetHeight;
-  const delta = scrollDeltaToReveal(target.getBoundingClientRect(), 0, visibleBottom, CARD_MARGIN);
+  // Smooth scrolling over a long page can outlast the wait, so measure again and correct.
+  for (let attempt = 0; attempt < MAX_REVEAL_ATTEMPTS; attempt++) {
+    const sheetHeight = isMobile.value ? (cardRef.value?.getBoundingClientRect().height ?? 0) : 0;
+    const visibleBottom = viewportSize().height - footerHeight() - sheetHeight;
+    const delta = scrollDeltaToReveal(target.getBoundingClientRect(), 0, visibleBottom, CARD_MARGIN);
+    if (Math.abs(delta) < 1) break;
 
-  if (delta !== 0) {
-    window.scrollBy({ top: delta, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    // Long distances jump: a multi-screen smooth scroll is slow and a lot of motion.
+    const animate = !prefersReducedMotion() && Math.abs(delta) < viewportSize().height;
+    window.scrollBy({ top: delta, behavior: animate ? "smooth" : "auto" });
     await waitForScrollEnd();
     if (token !== updateToken) return;
     positionOnly();
@@ -516,6 +529,7 @@ onUnmounted(() => {
   window.removeEventListener("keydown", handleKeyDown);
   resizeObserver?.disconnect();
   if (frame) cancelAnimationFrame(frame);
+  reserveSheetSpace(0);
 });
 
 // Mover o foco para o card ao abrir o tour, e devolvê-lo ao elemento
@@ -531,6 +545,7 @@ watch(
     } else {
       resizeObserver?.disconnect();
       targetElement = null;
+      reserveSheetSpace(0);
       if (previouslyFocusedElement) {
         previouslyFocusedElement.focus();
         previouslyFocusedElement = null;

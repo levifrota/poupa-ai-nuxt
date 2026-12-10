@@ -49,6 +49,14 @@ describe("useAccountsStore", () => {
     expect(store.accounts[1].name).toBe("Nubank");
   });
 
+  it("does not duplicate an account that a fetch already loaded", () => {
+    const store = useAccountsStore();
+    store.setAccounts([buildAccount({ id: "acc-1" })]);
+    store.addAccount(buildAccount({ id: "acc-1", name: "Renomeada" }));
+    expect(store.accounts).toHaveLength(1);
+    expect(store.accounts[0].name).toBe("Renomeada");
+  });
+
   it("updates an existing account with updateAccount", () => {
     const store = useAccountsStore();
     store.setAccounts([buildAccount({ id: "acc-1", name: "Antigo" })]);
