@@ -3,7 +3,7 @@
     <div class="flex flex-col items-center justify-center">
       <div class="w-full max-w-md space-y-4">
         <header class="flex flex-col items-center justify-center space-y-2">
-          <img src="/logo.svg" alt="Poupa grana" class="w-48" >
+          <BrandLogo size="lg" />
           <h1 class="text-2xl font-bold">Acesse sua conta</h1>
         </header>
 
@@ -93,13 +93,7 @@
         </p>
       </div>
     </div>
-    <div class="hidden bg-muted lg:block">
-      <img
-        src="/login.png"
-        alt="Imagem de um celular com um gráfico de finanças"
-        class="h-screen w-full object-cover"
-      >
-    </div>
+    <AuthAside />
   </div>
 </template>
 
@@ -124,6 +118,8 @@ watch(
 definePageMeta({
   layout: "auth",
 });
+
+useHead({ title: "Entrar — Poupa.ai" });
 
 const { handleSignIn, handleGoogleAuth, loading, error, clearError } = useAuth();
 

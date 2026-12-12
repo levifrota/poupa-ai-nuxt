@@ -8,7 +8,7 @@ const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 <template>
   <Slot
     :id="formItemId"
-    :class="{ 'text-destructive border-destructive focus-visible:ring-destructive': error }"
+    :class="{ 'border-error-text focus-visible:ring-error-text': error }"
     :aria-describedby="!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`"
     :aria-invalid="!!error"
   >

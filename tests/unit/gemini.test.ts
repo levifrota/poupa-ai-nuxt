@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildGeminiRequestBody, extractGeminiText } from "~/lib/gemini";
-import type { ChatMessage } from "~/lib/aiChat";
+import { buildGeminiRequestBody, extractGeminiText, type ChatMessage } from "~/lib/gemini";
 
 describe("buildGeminiRequestBody", () => {
   it("extracts the system message into systemInstruction", () => {

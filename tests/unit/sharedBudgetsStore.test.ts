@@ -50,6 +50,14 @@ describe("useSharedBudgetsStore", () => {
     expect(store.sharedBudgets).toHaveLength(2);
   });
 
+  it("does not duplicate a shared budget that a fetch already loaded", () => {
+    const store = useSharedBudgetsStore();
+    store.setSharedBudgets([makeBudget()]);
+    store.addSharedBudget(makeBudget({ name: "Renomeado" }));
+    expect(store.sharedBudgets).toHaveLength(1);
+    expect(store.sharedBudgets[0].name).toBe("Renomeado");
+  });
+
   it("removes a shared budget and its category budgets", () => {
     const store = useSharedBudgetsStore();
     store.setSharedBudgets([makeBudget()]);

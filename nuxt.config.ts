@@ -9,9 +9,12 @@ export default defineNuxtConfig({
         lang: "pt-BR",
       },
       meta: [{ name: "description", content: "Poupa.ai" }],
-      link: [{ rel: "icon", type: "image/x-icon", href: "/icon.png" }],
+      link: [
+        { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
+        { rel: "icon", type: "image/png", href: "/icon.png" },
+      ],
       charset: 'utf-8',
-      viewport: 'width=device-width, initial-scale=1, maximum-scale=2',
+      viewport: 'width=device-width, initial-scale=1',
     },
   },
   components: [
@@ -23,7 +26,12 @@ export default defineNuxtConfig({
   ],
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
-  css: ["~/app/assets/css/tailwind.css", "~/app/assets/css/fonts.css", "~/app/assets/css/icons.css"],
+  css: [
+    "@fontsource-variable/atkinson-hyperlegible-next",
+    "~/app/assets/css/tailwind.css",
+    "~/app/assets/css/fonts.css",
+    "~/app/assets/css/icons.css",
+  ],
   runtimeConfig: {
     // Server-only secrets: empty at build time (so they are not inlined into the
     // server bundle) and filled at runtime from NUXT_<SNAKE_CASE_KEY> env vars.
@@ -46,12 +54,9 @@ export default defineNuxtConfig({
   },
  
   modules: [
-    "@nuxt/content",
     "@nuxt/eslint",
     "@nuxt/fonts",
     "@nuxt/icon",
-    "@nuxt/image",
-    "@nuxt/scripts",
     "shadcn-nuxt",
     "@vite-pwa/nuxt",
     "@pinia/nuxt",
@@ -112,7 +117,7 @@ export default defineNuxtConfig({
   nitro: {
     publicAssets: [
       {
-        baseUrl: '/',
+        baseURL: '/',
         dir: 'public'
       }
     ]
@@ -121,13 +126,13 @@ export default defineNuxtConfig({
   pwa: {
     useCredentials: true,
     registerType: 'autoUpdate',
-    includeAssets: ['icon.png', 'icons/*.png'],
+    includeAssets: ['icon.png', 'icon.svg', 'icons/*.png'],
     manifest: {
       name: "Poupa.ai",
       short_name: "Poupa.ai",
       description: "Seu assistente financeiro pessoal",
-      theme_color: "#ffffff",
-      background_color: "#ffffff",
+      theme_color: "#0f766e",
+      background_color: "#0a0a0a",
       display: "standalone",
       scope: "/",
       start_url: "/",

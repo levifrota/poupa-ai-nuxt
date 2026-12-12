@@ -98,7 +98,7 @@ async function handleMarkAsPaid(transactionId: string) {
 <template>
   <ScrollArea
     v-if="isLoading || dueBills.length > 0"
-    class="col-span-2 h-full rounded-md border p-6"
+    class="rounded-xl border bg-card p-4 sm:p-6"
   >
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-semibold">Contas a Pagar</h2>
@@ -136,7 +136,7 @@ async function handleMarkAsPaid(transactionId: string) {
         <Button
           size="sm"
           :disabled="processingId === bill.id"
-          :aria-label="`Marcar ${bill.name} como paga`"
+          :aria-label="`Marcar como paga: ${bill.name}`"
           @click="handleMarkAsPaid(bill.id)"
         >
           Marcar como paga

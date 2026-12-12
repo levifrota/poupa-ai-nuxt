@@ -104,7 +104,7 @@ async function handleUnlink() {
       para o bot.
     </p>
 
-    <div v-if="fetchError" role="alert" class="text-red-500 mb-2">{{ fetchError }}</div>
+    <div v-if="fetchError" role="alert" class="text-error-text mb-2">{{ fetchError }}</div>
 
     <div
       v-if="isLoading"
@@ -117,10 +117,10 @@ async function handleUnlink() {
     </div>
 
     <div v-else-if="isLinked" class="flex flex-col gap-3">
-      <p role="status" class="text-sm text-green-600 dark:text-green-400">
+      <p role="status" class="text-sm text-success-text">
         ✅ Sua conta está vinculada ao Telegram.
       </p>
-      <div v-if="actionError" role="alert" class="text-red-500 text-sm">{{ actionError }}</div>
+      <div v-if="actionError" role="alert" class="text-error-text text-sm">{{ actionError }}</div>
       <Button
         variant="destructive"
         class="w-fit"
@@ -133,7 +133,7 @@ async function handleUnlink() {
     </div>
 
     <div v-else class="flex flex-col gap-3">
-      <div v-if="actionError" role="alert" class="text-red-500 text-sm">{{ actionError }}</div>
+      <div v-if="actionError" role="alert" class="text-error-text text-sm">{{ actionError }}</div>
 
       <Button v-if="!linkCode" class="w-fit" :disabled="isGeneratingCode" @click="handleGenerateCode">
         {{ isGeneratingCode ? "Gerando..." : "Gerar código de vínculo" }}
@@ -147,7 +147,7 @@ async function handleUnlink() {
           rel="noopener noreferrer"
           class="w-fit"
         >
-          <Button aria-label="Abrir o Telegram e vincular automaticamente">
+          <Button aria-label="Abrir no Telegram e vincular automaticamente">
             Abrir no Telegram
           </Button>
         </a>

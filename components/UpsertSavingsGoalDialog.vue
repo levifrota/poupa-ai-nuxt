@@ -68,6 +68,7 @@ const { handleSubmit, resetForm, setValues } = useForm({
 });
 
 const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
 
 watchEffect(() => {
   if (props.goalId) {
@@ -88,6 +89,7 @@ watchEffect(() => {
 const onSubmit = handleSubmit(async (values) => {
   try {
     isSubmitting.value = true;
+    submitError.value = null;
 
     if (!user.value?.uid) {
       console.error("Usuário não autenticado");
@@ -121,7 +123,7 @@ const onSubmit = handleSubmit(async (values) => {
     resetForm();
   } catch (error) {
     console.error("Erro ao salvar meta de economia:", error);
-    alert("Erro ao salvar meta de economia. Tente novamente.");
+    submitError.value = "Erro ao salvar meta de economia. Tente novamente.";
   } finally {
     isSubmitting.value = false;
   }
@@ -133,7 +135,7 @@ const isUpdate = computed(() => !!props.goalId);
 <template>
   <Dialog :open="props.isOpen" @update:open="(value) => emits('update:isOpen', value)">
     <slot />
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-auto">
+    <DialogContent class="w-[calc(100%-1rem)] max-h-[92dvh] overflow-y-auto pt-12 sm:pt-6 sm:max-w-md">
       <DialogHeader>
         <DialogTitle> {{ isUpdate ? "Editar" : "Nova" }} Meta de Economia </DialogTitle>
         <DialogDescription>Insira as informações abaixo</DialogDescription>
@@ -145,7 +147,7 @@ const isUpdate = computed(() => !!props.goalId);
             <FormLabel class="mb-4">Nome</FormLabel>
             <FormControl>
               <Input
-                class="w-60 sm:w-full"
+                class="w-full"
                 placeholder="Ex: Viagem, Reserva de emergência"
                 v-bind="componentField"
               />
@@ -159,7 +161,7 @@ const isUpdate = computed(() => !!props.goalId);
             <FormLabel>Valor da meta</FormLabel>
             <FormControl>
               <MoneyInput
-                class="w-60 sm:w-full"
+                class="w-full"
                 :model-value="componentField.modelValue || 0"
                 @update:model-value="componentField['onUpdate:modelValue']"
               />
@@ -173,7 +175,7 @@ const isUpdate = computed(() => !!props.goalId);
             <FormLabel>Valor já guardado</FormLabel>
             <FormControl>
               <MoneyInput
-                class="w-60 sm:w-full"
+                class="w-full"
                 :model-value="componentField.modelValue || 0"
                 @update:model-value="componentField['onUpdate:modelValue']"
               />
@@ -189,7 +191,7 @@ const isUpdate = computed(() => !!props.goalId);
               <DatePicker
                 :model-value="componentField.modelValue || new Date()"
                 @update:model-value="
-                  (value) => componentField['onUpdate:modelValue'](value || new Date())
+                  (value) => componentField['onUpdate:modelValue']?.(value || new Date())
                 "
               />
             </FormControl>
@@ -197,10 +199,14 @@ const isUpdate = computed(() => !!props.goalId);
           </FormItem>
         </FormField>
 
+        <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-error-text">
+          {{ submitError }}
+        </p>
+
         <DialogFooter>
           <DialogClose as-child>
             <Button
-              class="w-60 sm:w-auto"
+              class="w-full sm:w-auto"
               type="button"
               variant="outline"
               :disabled="isSubmitting"
@@ -209,7 +215,7 @@ const isUpdate = computed(() => !!props.goalId);
             </Button>
           </DialogClose>
           <Button
-            class="mb-3 w-60 sm:w-auto sm:mb-0"
+            class="mb-3 w-full sm:w-auto sm:mb-0"
             type="submit"
             :disabled="isSubmitting"
           >

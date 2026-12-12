@@ -63,6 +63,7 @@ const { handleSubmit, resetForm, setValues } = useForm({
 });
 
 const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
 
 watchEffect(() => {
   if (props.accountId) {
@@ -78,6 +79,7 @@ watchEffect(() => {
 const onSubmit = handleSubmit(async (values) => {
   try {
     isSubmitting.value = true;
+    submitError.value = null;
 
     if (!user.value?.uid) {
       console.error("Usuário não autenticado");
@@ -109,7 +111,7 @@ const onSubmit = handleSubmit(async (values) => {
     resetForm();
   } catch (error) {
     console.error("Erro ao salvar conta:", error);
-    alert("Erro ao salvar conta. Tente novamente.");
+    submitError.value = "Erro ao salvar conta. Tente novamente.";
   } finally {
     isSubmitting.value = false;
   }
@@ -121,7 +123,7 @@ const isUpdate = computed(() => !!props.accountId);
 <template>
   <Dialog :open="props.isOpen" @update:open="(value) => emits('update:isOpen', value)">
     <slot />
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-auto">
+    <DialogContent class="w-[calc(100%-1rem)] max-h-[92dvh] overflow-y-auto pt-12 sm:pt-6 sm:max-w-md">
       <DialogHeader>
         <DialogTitle> {{ isUpdate ? "Editar" : "Nova" }} Conta </DialogTitle>
         <DialogDescription>Insira as informações abaixo</DialogDescription>
@@ -133,7 +135,7 @@ const isUpdate = computed(() => !!props.accountId);
             <FormLabel class="mb-4">Nome</FormLabel>
             <FormControl>
               <Input
-                class="w-60 sm:w-full"
+                class="w-full"
                 placeholder="Ex: Conta corrente, Nubank"
                 v-bind="componentField"
               />
@@ -147,7 +149,7 @@ const isUpdate = computed(() => !!props.accountId);
             <FormLabel>Tipo</FormLabel>
             <Select v-bind="componentField">
               <FormControl>
-                <SelectTrigger class="w-60 sm:w-auto">
+                <SelectTrigger class="w-full sm:w-auto">
                   <SelectValue placeholder="Tipo da conta" />
                 </SelectTrigger>
               </FormControl>
@@ -165,10 +167,14 @@ const isUpdate = computed(() => !!props.accountId);
           </FormItem>
         </FormField>
 
+        <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-error-text">
+          {{ submitError }}
+        </p>
+
         <DialogFooter>
           <DialogClose as-child>
             <Button
-              class="w-60 sm:w-auto"
+              class="w-full sm:w-auto"
               type="button"
               variant="outline"
               :disabled="isSubmitting"
@@ -177,7 +183,7 @@ const isUpdate = computed(() => !!props.accountId);
             </Button>
           </DialogClose>
           <Button
-            class="mb-3 w-60 sm:w-auto sm:mb-0"
+            class="mb-3 w-full sm:w-auto sm:mb-0"
             type="submit"
             :disabled="isSubmitting"
           >

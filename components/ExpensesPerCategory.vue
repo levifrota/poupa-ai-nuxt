@@ -1,7 +1,7 @@
 <template>
-  <ScrollArea class="col-span-2 h-full rounded-md border p-6">
-    <CardHeader class="text-center">
-      <CardTitle>Gastos por Categoria</CardTitle>
+  <ScrollArea class="rounded-xl border bg-card p-4 sm:p-6">
+    <CardHeader class="px-0 pt-0">
+      <h2 class="text-lg font-semibold">Gastos por categoria</h2>
     </CardHeader>
 
     <div
@@ -16,14 +16,19 @@
 
     <div
       v-else-if="expenses.length === 0"
-      class="flex flex-col items-center justify-center h-40 text-gray-500 dark:text-gray-400"
+      class="flex flex-col items-center justify-center h-40 text-muted-foreground"
       role="status"
     >
       <Icon name="lucide:bar-chart-3" class="w-12 h-12 mb-2" aria-hidden="true" />
       <p>Nenhuma despesa registrada</p>
     </div>
 
-    <div v-else class="space-y-4" role="list" aria-label="Gastos e orçamentos por categoria">
+    <div
+      v-else
+      class="space-y-4"
+      role="list"
+      aria-label="Gastos e orçamentos por categoria"
+    >
       <div
         v-for="expense in expenses"
         :key="expense.category"
@@ -50,9 +55,7 @@
             <span class="text-sm font-medium dark:text-white">{{
               formatCurrency(expense.amount)
             }}</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400"
-              >{{ expense.percentage }}%</span
-            >
+            <span class="text-xs text-muted-foreground">{{ expense.percentage }}%</span>
           </div>
         </div>
 
@@ -74,9 +77,11 @@
           v-if="expense.budget"
           class="text-xs"
           :class="{
-            'text-red-600 dark:text-red-400 font-semibold': expense.alertLevel === 'exceeded',
-            'text-amber-600 dark:text-amber-400 font-semibold': expense.alertLevel === 'warning',
-            'text-gray-500 dark:text-gray-400': expense.alertLevel === 'ok',
+            'text-error-text font-semibold':
+              expense.alertLevel === 'exceeded',
+            'text-warning-text font-semibold':
+              expense.alertLevel === 'warning',
+            'text-muted-foreground': expense.alertLevel === 'ok',
           }"
           :role="expense.alertLevel === 'exceeded' ? 'alert' : undefined"
         >
@@ -136,7 +141,9 @@ async function notifyBudgetAlerts() {
     new Notification("Orçamento", {
       body:
         expense.alertLevel === "exceeded"
-          ? `Você já excedeu o orçamento de ${expense.category} (${formatCurrency(expense.amount)} de ${formatCurrency(expense.budget!)}).`
+          ? `Você já excedeu o orçamento de ${expense.category} (${formatCurrency(
+              expense.amount
+            )} de ${formatCurrency(expense.budget!)}).`
           : `Você está perto do limite de orçamento de ${expense.category} (${expense.budgetPercentage}% usado).`,
     });
   });

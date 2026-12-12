@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Poupa.ai</title>
+  <defs>
+    <mask id="p">
+      <rect width="512" height="512" fill="white" />
+      <rect x="193.3" y="166.4" width="40.3" height="183.7" rx="20.2" fill="black" />
+      <circle cx="273.9" cy="226.9" r="51.5" fill="none" stroke="black" stroke-width="40.3" />
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="#0f766e" />
+  <circle cx="256" cy="256" r="168" fill="#ffffff" mask="url(#p)" />
+</svg>

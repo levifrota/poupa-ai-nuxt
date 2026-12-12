@@ -15,7 +15,7 @@ export const useAccountsStore = defineStore("accounts", () => {
   }
 
   function addAccount(account: Account) {
-    accounts.value = [...accounts.value, account];
+    accounts.value = [...accounts.value.filter((a) => a.id !== account.id), account];
   }
 
   function updateAccount(account: Account) {

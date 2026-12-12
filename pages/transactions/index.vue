@@ -1,25 +1,51 @@
 <template>
-  <div class="container mx-auto p-4">
-    <div class="flex items-center justify-between flex-col sm:flex-row">
-      <h1 class="mb-4 text-2xl font-bold">Transações</h1>
-      <div class="flex flex-col gap-2 sm:flex-row">
-        <Button
-          variant="outline"
-          aria-label="Exportar transações para CSV"
-          :disabled="formattedTransactions.length === 0"
-          @click="handleExportCsv"
-        >
-          Exportar CSV
-        </Button>
+  <div class="mx-auto w-full max-w-7xl p-0 sm:p-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h1 class="text-2xl font-bold">Transações</h1>
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div class="order-2 grid grid-cols-3 gap-2 sm:order-none sm:flex">
+          <Button
+            variant="outline"
+            class="h-auto min-h-11 whitespace-normal px-2 text-xs sm:px-4 sm:text-sm"
+            aria-label="Exportar CSV das transações"
+            :disabled="formattedTransactions.length === 0"
+            @click="handleExportCsv"
+          >
+            Exportar CSV
+          </Button>
+          <Button
+            variant="outline"
+            class="h-auto min-h-11 whitespace-normal px-2 text-xs sm:px-4 sm:text-sm"
+            @click="isImportCsvDialogOpen = true"
+          >
+            Importar CSV
+          </Button>
+          <Button
+            variant="outline"
+            class="h-auto min-h-11 whitespace-normal px-2 text-xs sm:px-4 sm:text-sm"
+            @click="isImportInvoiceDialogOpen = true"
+          >
+            Importar fatura
+          </Button>
+        </div>
+        <ImportCsvDialog
+          :is-open="isImportCsvDialogOpen"
+          @update:is-open="(value) => (isImportCsvDialogOpen = value)"
+          @imported="fetchTransactions"
+        />
+        <ImportInvoiceDialog
+          :is-open="isImportInvoiceDialogOpen"
+          @update:is-open="(value) => (isImportInvoiceDialogOpen = value)"
+          @imported="fetchTransactions"
+        />
         <UpsertTransactionDialog
           :is-open="isUpsertTransactionDialogOpen"
-          :default-values="selectedTransaction"
           :transaction-id="selectedTransaction?.id"
           @update:is-open="handleDialogClose"
           @submit="handleSubmit"
         >
           <DialogTrigger as-child>
-            <Button>Adicionar transação</Button>
+            <Button class="min-h-11">Adicionar transação</Button>
           </DialogTrigger>
         </UpsertTransactionDialog>
       </div>
@@ -28,10 +54,15 @@
       <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       <span class="ml-2">Carregando transações...</span>
     </div>
-    <div v-else-if="error" class="text-red-500 text-center p-4">
+    <div v-else-if="error" role="alert" class="text-error-text text-center p-4">
       {{ error }}
     </div>
-    <DataTable v-else :columns="columns" :data="formattedTransactions" />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="formattedTransactions"
+      @filtered="(ids) => (visibleIds = ids)"
+    />
   </div>
 </template>
 
@@ -39,16 +70,24 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import DataTable from '@/components/transactions/DataTable.vue';
 import UpsertTransactionDialog from '~/components/UpsertTransactionDialog.vue';
+import ImportInvoiceDialog from '~/components/ImportInvoiceDialog.vue';
+import ImportCsvDialog from '~/components/ImportCsvDialog.vue';
 import { Button } from '~/components/ui/button/index.js';
 import { DialogTrigger } from '~/components/ui/dialog/index.js';
 import { columns, type Transaction } from '~/components/transactions/columns.js';
 import { useTransactionsStore } from '~/stores/transactions.js';
-import { TRANSACTION_CATEGORY_LABELS, type TransactionCategory } from '~/constants/transactions.js';
+import {
+  TRANSACTION_CATEGORY_LABELS,
+  type Transaction as StoreTransaction,
+  type TransactionCategory,
+} from '~/constants/transactions.js';
 import { deleteTransaction, getTransactions } from '~/service/transactionService.js';
 import { useCurrentUser } from 'vuefire';
 import { downloadTransactionsCsv } from '~/lib/exportTransactions.js';
 
 const isUpsertTransactionDialogOpen = ref(false);
+const isImportInvoiceDialogOpen = ref(false);
+const isImportCsvDialogOpen = ref(false);
 const selectedTransaction = ref<Transaction | null>(null);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
@@ -56,6 +95,8 @@ const error = ref<string | null>(null);
 definePageMeta({
   middleware: 'auth'
 })
+
+useHead({ title: "Transações — Poupa.ai" });
 
 const transactionStore = useTransactionsStore();
 const user = useCurrentUser();
@@ -80,7 +121,7 @@ async function fetchTransactions() {
   }
 }
 
-function handleSubmit(data) {
+function handleSubmit(data: StoreTransaction) {
   if (data.id) {
     transactionStore.updateTransaction(data);
   } else {
@@ -97,15 +138,15 @@ function handleDialogClose(isOpen: boolean) {
 }
 
 // Função para lidar com edição de transação
-function handleEditTransaction(event: CustomEvent) {
-  const { transaction } = event.detail;
+function handleEditTransaction(event: Event) {
+  const { transaction } = (event as CustomEvent<{ transaction: Transaction }>).detail;
   selectedTransaction.value = transaction;
   isUpsertTransactionDialogOpen.value = true;
 }
 
 // Função para lidar com exclusão de transação
-async function handleDeleteTransaction(event: CustomEvent) {
-  const { transaction } = event.detail;
+async function handleDeleteTransaction(event: Event) {
+  const { transaction } = (event as CustomEvent<{ transaction: Transaction }>).detail;
 
   if (confirm(`Tem certeza que deseja excluir a transação "${transaction.name}"?`)) {
     try {
@@ -153,8 +194,14 @@ const formattedTransactions = computed<Transaction[]>(() => {
   }));
 });
 
+const visibleIds = ref<string[] | null>(null);
+
 function handleExportCsv() {
-  downloadTransactionsCsv(transactionStore.transactions);
+  // Exports what the filters currently show, so the file matches the screen.
+  const ids = visibleIds.value ? new Set(visibleIds.value) : null;
+  downloadTransactionsCsv(
+    ids ? transactionStore.transactions.filter((item) => ids.has(item.id)) : transactionStore.transactions
+  );
 }
 </script>
 

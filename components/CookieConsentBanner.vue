@@ -50,17 +50,24 @@ function handleRejectNonEssential() {
       >
         <div class="container mx-auto max-w-4xl">
           <!-- Conteúdo principal -->
-          <div v-if="!showDetails" class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div
+            v-if="!showDetails"
+            class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+          >
             <div class="flex-1 space-y-2">
               <h2 class="text-base font-semibold text-foreground">
-                🍪 Utilizamos cookies
+                Cookies e armazenamento local
               </h2>
               <p class="text-sm text-muted-foreground">
-                O Poupa.ai utiliza cookies e tecnologias semelhantes para garantir o funcionamento
-                do aplicativo, melhorar sua experiência e analisar o uso do serviço. Ao continuar,
-                você concorda com nossa
-                <NuxtLink to="/privacidade" class="font-medium text-primary underline underline-offset-2">
-                  Política de Privacidade</NuxtLink>.
+                Os essenciais mantêm o login e guardam suas escolhas de acessibilidade
+                (tema e fonte). Analytics e funcionalidade só são usados se você permitir,
+                e você pode mudar isso depois em Configurações. Detalhes na
+                <NuxtLink
+                  to="/privacidade"
+                  class="font-medium text-primary underline underline-offset-2"
+                >
+                  Política de Privacidade</NuxtLink
+                >.
               </p>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -102,12 +109,15 @@ function handleRejectNonEssential() {
 
             <div class="space-y-3">
               <!-- Essenciais (sempre ativo) -->
-              <div class="flex items-center justify-between rounded-lg border border-border p-3">
+              <div
+                class="flex items-center justify-between rounded-lg border border-border p-3"
+              >
                 <div class="flex-1">
                   <p class="text-sm font-medium text-foreground">Essenciais</p>
                   <p class="text-xs text-muted-foreground">
-                    Necessários para o funcionamento do app (autenticação, sessão, segurança).
-                    Não podem ser desativados.
+                    Necessários para o funcionamento: login e sessão, segurança e suas
+                    escolhas de acessibilidade (tema, fonte e tamanho do texto). Não podem
+                    ser desativados.
                   </p>
                 </div>
                 <Switch
@@ -118,7 +128,9 @@ function handleRejectNonEssential() {
               </div>
 
               <!-- Analytics -->
-              <div class="flex items-center justify-between rounded-lg border border-border p-3">
+              <div
+                class="flex items-center justify-between rounded-lg border border-border p-3"
+              >
                 <div class="flex-1">
                   <p class="text-sm font-medium text-foreground">Analytics</p>
                   <p class="text-xs text-muted-foreground">
@@ -126,19 +138,19 @@ function handleRejectNonEssential() {
                     (Google Analytics / Firebase Analytics).
                   </p>
                 </div>
-                <Switch
-                  v-model="analyticsEnabled"
-                  aria-label="Cookies de analytics"
-                />
+                <Switch v-model="analyticsEnabled" aria-label="Cookies de analytics" />
               </div>
 
               <!-- Funcionalidade -->
-              <div class="flex items-center justify-between rounded-lg border border-border p-3">
+              <div
+                class="flex items-center justify-between rounded-lg border border-border p-3"
+              >
                 <div class="flex-1">
                   <p class="text-sm font-medium text-foreground">Funcionalidade</p>
                   <p class="text-xs text-muted-foreground">
-                    Permitem lembrar suas preferências (tema, fonte, moeda) para uma experiência
-                    personalizada.
+                    Lembram a moeda de exibição e que você já concluiu o tour guiado. Sem
+                    isso, o tour não abre sozinho e a moeda volta para o real a cada
+                    visita.
                   </p>
                 </div>
                 <Switch
@@ -165,12 +177,16 @@ function handleRejectNonEssential() {
 
             <p class="text-xs text-muted-foreground">
               Para mais informações, consulte nossa
-              <NuxtLink to="/privacidade" class="text-primary underline underline-offset-2">
+              <NuxtLink
+                to="/privacidade"
+                class="text-primary underline underline-offset-2"
+              >
                 Política de Privacidade
               </NuxtLink>
               e os
               <NuxtLink to="/termos" class="text-primary underline underline-offset-2">
-                Termos de Uso</NuxtLink>.
+                Termos de Uso</NuxtLink
+              >.
             </p>
           </div>
         </div>
@@ -178,4 +194,3 @@ function handleRejectNonEssential() {
     </Transition>
   </Teleport>
 </template>
-

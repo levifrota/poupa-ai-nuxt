@@ -18,6 +18,11 @@ const CSV_HEADERS = [
   "Tags",
 ];
 
+function neutralizeFormula(value: string): string {
+  // Text starting with these characters runs as a formula in spreadsheets (CSV injection).
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+}
+
 function escapeCsvField(value: string): string {
   if (/[";\n]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;
@@ -45,14 +50,14 @@ export function transactionsToCsv(transactions: Transaction[]): string {
   const rows = transactions.map((transaction) => {
     const fields = [
       formatDate(transaction.date),
-      transaction.name,
+      neutralizeFormula(transaction.name),
       transactionTypeLabel(transaction.type),
       TRANSACTION_CATEGORY_LABELS[transaction.category as TransactionCategory] ??
         transaction.category,
       TRANSACTION_PAYMENT_METHOD_LABELS[transaction.paymentMethod as TransactionPaymentMethod] ??
         transaction.paymentMethod,
       formatAmount(transaction.amount),
-      (transaction.tags ?? []).join(", "),
+      neutralizeFormula((transaction.tags ?? []).join(", ")),
     ];
     return fields.map(escapeCsvField).join(";");
   });

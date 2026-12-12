@@ -1,51 +1,39 @@
 <script setup lang="ts">
-interface Props {
+defineProps<{
   title: string;
-  value: number | string;
+  value: string;
   icon: string;
   ariaValue?: string;
-}
-const props = defineProps<Props>();
+  /** Plain-language comparison with the previous period, already worded. */
+  change?: string;
+  changeDirection?: "up" | "down" | "flat" | "none";
+}>();
+
+const arrows = { up: "lucide:arrow-up-right", down: "lucide:arrow-down-right", flat: "lucide:minus" } as const;
 </script>
 
 <template>
-  <Card
-    v-if="props.title === 'Saldo'"
-    class="relative flex w-[90%] flex-col self-center bg-white bg-opacity-5 sm:block sm:w-full"
-    :aria-label="`${props.title}: ${props.ariaValue ?? props.value}`"
+  <div
+    role="group"
+    :aria-label="`${title}: ${ariaValue ?? value}${change && changeDirection !== 'none' ? `. ${change}` : ''}`"
+    class="flex flex-col gap-1 rounded-xl border bg-card p-4"
   >
-    <div class="flex-1">
-      <CardHeader class="flex-row items-center gap-4 pb-0 sm:p-6">
-        <Icon :name="props.icon" class="hidden sm:block h-6 w-6 text-primary" />
-        <p class="opacity-70">
-          {{ props.title }}
-        </p>
-      </CardHeader>
-      <CardContent class="flex-wrap p-6 sm:flex-row sm:pt-0">
-        <p class="text-xl sm:text-4xl font-bold">
-          {{ props.value }}
-        </p>
-      </CardContent>
+    <div class="flex items-center gap-2 text-sm text-muted-foreground">
+      <Icon :name="icon" class="h-5 w-5 text-primary" aria-hidden="true" />
+      <span>{{ title }}</span>
     </div>
-    <div
-      class="h-12 sm:h-auto relative sm:absolute inset-y-0 sm:right-4 flex items-center ml-4 mr-4 sm:m-0"
+    <p class="text-2xl font-bold tabular-nums" aria-hidden="true">{{ value }}</p>
+    <p
+      v-if="change && changeDirection !== 'none'"
+      class="flex items-center gap-1 text-xs text-muted-foreground"
+      aria-hidden="true"
     >
-      <slot name="action" />
-    </div>
-  </Card>
-  <Card v-else class="flex flex-col p-3" :aria-label="`${props.title}: ${props.ariaValue ?? props.value}`">
-    <div class="flex-1">
-      <CardHeader class="flex-row items-center gap-4 p-0 sm:p-6">
-        <Icon :name="props.icon" class="hidden sm:block h-6 w-6 text-primary" />
-        <p class="text-muted-foreground">
-          {{ props.title }}
-        </p>
-      </CardHeader>
-      <CardContent class="flex-row p-0 sm:p-6 sm:pt-0 flex justify-between">
-        <p class="text-base sm:text-2xl font-bold">
-          {{ props.value }}
-        </p>
-      </CardContent>
-    </div>
-  </Card>
+      <Icon
+        v-if="changeDirection"
+        :name="arrows[changeDirection]"
+        class="h-4 w-4 shrink-0"
+      />
+      <span>{{ change }}</span>
+    </p>
+  </div>
 </template>

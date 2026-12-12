@@ -39,6 +39,8 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({ title: "Transação compartilhada — Poupa.ai" });
+
 const transactionsStore = useTransactionsStore();
 const route = useRoute();
 

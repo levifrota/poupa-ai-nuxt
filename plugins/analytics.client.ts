@@ -64,7 +64,7 @@ function loadGtagScript(): void {
 function disableGtag(): void {
   if (!measurementId) return;
   // Propriedade oficial do Google para desabilitar tracking
-  (window as Record<string, unknown>)[`ga-disable-${measurementId}`] = true;
+  (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = true;
 }
 
 /**
@@ -72,7 +72,7 @@ function disableGtag(): void {
  */
 function enableGtag(): void {
   if (!measurementId) return;
-  (window as Record<string, unknown>)[`ga-disable-${measurementId}`] = false;
+  (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = false;
 }
 
 /**

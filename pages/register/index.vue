@@ -3,7 +3,7 @@
     <div class="flex flex-col items-center justify-center">
       <div class="w-full max-w-md space-y-4">
         <header class="flex flex-col items-center justify-center space-y-2">
-          <img src="/logo.svg" alt="Poupa grana" class="w-48" />
+          <BrandLogo size="lg" />
           <h1 class="text-2xl font-bold">Crie sua conta</h1>
         </header>
 
@@ -110,6 +110,12 @@
           <Icon name="logos:google-icon" class="mr-2" />
           Google
         </button>
+        <p class="text-center text-xs text-muted-foreground">
+          Ao continuar com o Google, você concorda com os
+          <NuxtLink to="/termos" target="_blank" class="font-medium text-primary underline underline-offset-2">Termos de Uso</NuxtLink>
+          e a
+          <NuxtLink to="/privacidade" target="_blank" class="font-medium text-primary underline underline-offset-2">Política de Privacidade</NuxtLink>.
+        </p>
 
         <p class="text-center text-sm">
           Já tem uma conta?
@@ -119,13 +125,7 @@
         </p>
       </div>
     </div>
-    <div class="hidden bg-muted lg:block">
-      <img
-        src="/login.png"
-        alt="Imagem de um celular com um gráfico de finanças"
-        class="h-screen w-full object-cover"
-      />
-    </div>
+    <AuthAside />
   </div>
 </template>
 
@@ -150,6 +150,8 @@ watch(
 definePageMeta({
   layout: "auth",
 });
+
+useHead({ title: "Criar conta — Poupa.ai" });
 
 const { handleSignUp, handleGoogleAuth, loading, error, clearError } = useAuth();
 

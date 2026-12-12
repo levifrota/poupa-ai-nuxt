@@ -24,3 +24,13 @@ logs
 !.env.example
 serviceAccountKey.json
 sa.json
+
+.agents/
+.claude/
+.tabnine/
+.trae/
+
+skills-lock.json
+e2e/.auth/
+test-results/
+playwright-report/

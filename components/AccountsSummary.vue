@@ -15,6 +15,7 @@ const accountsStore = useAccountsStore();
 const transactionsStore = useTransactionsStore();
 
 const isDialogOpen = ref(false);
+const actionError = ref<string | null>(null);
 const editingAccountId = ref<string | undefined>(undefined);
 
 async function fetchAccounts() {
@@ -46,12 +47,13 @@ async function handleDeleteAccount(accountId: string, accountName: string) {
   if (!user.value?.uid) return;
   if (!confirm(`Tem certeza que deseja excluir a conta "${accountName}"?`)) return;
 
+  actionError.value = null;
   try {
     await deleteAccount(user.value.uid, accountId);
     accountsStore.removeAccount(accountId);
   } catch (error) {
     console.error("Erro ao remover conta:", error);
-    alert("Erro ao remover conta. Tente novamente.");
+    actionError.value = "Erro ao remover conta. Tente novamente.";
   }
 }
 
@@ -65,11 +67,13 @@ const { formatCurrency } = useFormatCurrency();
 </script>
 
 <template>
-  <ScrollArea class="col-span-2 h-full rounded-md border p-6">
-    <div class="flex items-center justify-between mb-4">
+  <ScrollArea class="rounded-xl border bg-card p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
       <h2 class="text-xl font-semibold">Contas</h2>
       <Button size="sm" @click="openNewAccountDialog">Nova conta</Button>
     </div>
+
+    <p v-if="actionError" role="alert" class="mb-3 text-sm text-error-text">{{ actionError }}</p>
 
     <div
       v-if="isLoading"
@@ -83,7 +87,7 @@ const { formatCurrency } = useFormatCurrency();
 
     <div
       v-else-if="accountBalances.length === 0"
-      class="flex flex-col items-center justify-center h-40 text-gray-500 dark:text-gray-400"
+      class="flex flex-col items-center justify-center h-40 text-muted-foreground"
       role="status"
     >
       <Icon name="lucide:wallet" class="w-12 h-12 mb-2" aria-hidden="true" />
@@ -95,23 +99,23 @@ const { formatCurrency } = useFormatCurrency();
         v-for="account in accountBalances"
         :key="account.accountId"
         role="listitem"
-        class="flex items-center justify-between gap-2 rounded-md border p-3"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
         :aria-label="`${account.name}, ${ACCOUNT_TYPE_LABELS[account.type]}, saldo ${formatCurrency(account.balance)}`"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex min-w-0 items-center gap-3">
           <Icon
             :name="ACCOUNT_TYPE_ICONS[account.type]"
-            class="w-6 h-6"
+            class="w-6 h-6 shrink-0"
             aria-hidden="true"
           />
-          <div>
-            <p class="font-medium">{{ account.name }}</p>
+          <div class="min-w-0">
+            <p class="font-medium break-words">{{ account.name }}</p>
             <p class="text-sm text-muted-foreground">
               {{ ACCOUNT_TYPE_LABELS[account.type] }}
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
           <span class="font-semibold">{{ formatCurrency(account.balance) }}</span>
           <Button
             size="sm"

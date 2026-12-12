@@ -15,9 +15,17 @@ const props = defineProps<Props>();
 
 const loading = ref(false);
 const report = ref<string | null>(null);
+const reportError = ref<string | null>(null);
 const downloadingPdf = ref(false);
+const pdfError = ref<string | null>(null);
 
-const { isSupported: isSpeechSupported, isSpeaking, speak, stop: stopSpeaking } = useSpeechSynthesis();
+const {
+  isSupported: isSpeechSupported,
+  isSpeaking,
+  error: speechError,
+  speak,
+  stop: stopSpeaking,
+} = useSpeechSynthesis();
 
 function handleReadAloud() {
   if (!report.value) return;
@@ -35,6 +43,7 @@ function handleReadAloud() {
 
 async function handleGenerateReportClick() {
   loading.value = true;
+  reportError.value = null;
   try {
     const startDate = props.startDate;
     const endDate = props.endDate;
@@ -51,10 +60,11 @@ async function handleGenerateReportClick() {
       endDate: endDateISO,
     });
 
-    report.value = DOMPurify.sanitize(marked.parse(aiReport));
+    report.value = DOMPurify.sanitize(await marked.parse(aiReport));
   } catch (error) {
     console.error("Erro completo:", error);
-    report.value =
+    report.value = null;
+    reportError.value =
       error instanceof Error
         ? error.message
         : "Erro ao gerar relatório. Tente novamente.";
@@ -67,6 +77,7 @@ async function handleDownloadPdf() {
   if (!report.value) return;
 
   downloadingPdf.value = true;
+  pdfError.value = null;
 
   try {
     const doc = new jsPDF();
@@ -190,7 +201,7 @@ async function handleDownloadPdf() {
     doc.save(fileName);
   } catch (error) {
     console.error("Erro ao gerar PDF:", error);
-    alert("Erro ao gerar PDF. Tente novamente.");
+    pdfError.value = "Erro ao gerar PDF. Tente novamente.";
   } finally {
     downloadingPdf.value = false;
   }
@@ -198,44 +209,49 @@ async function handleDownloadPdf() {
 </script>
 
 <template>
-  <Dialog>
+  <Dialog @update:open="(open) => !open && stopSpeaking()">
     <DialogTrigger as-child>
-      <Button aria-label="Abrir diálogo de relatório de IA">
+      <Button aria-label="Relatório IA, abrir diálogo">
         Relatório IA
         <Icon name="lucide:bot" class="mr-2" />
       </Button>
     </DialogTrigger>
-    <DialogContent class="max-h-[90%] max-w-[90%] sm:max-h-none sm:max-w-[450px]">
-      <DialogHeader>
+    <DialogContent
+      class="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-[calc(100%-2rem)] flex-col sm:max-w-2xl"
+    >
+      <DialogHeader class="shrink-0">
         <DialogTitle>Relatório IA</DialogTitle>
         <DialogDescription>
           Use inteligência artificial para gerar um relatório com informações sobre suas
           finanças. <br />
-          <span className="text-red-500">
+          <span class="text-error-text">
             Atenção: A ferramenta pode não ser precisa e pode gerar erros. Use as
             informações com cuidado.
           </span>
         </DialogDescription>
       </DialogHeader>
 
-      <ScrollArea class="prose max-h-[450px]">
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <pre
-          aria-label="Relatório gerado por IA"
-          aria-description="report"
-          class="h-60 max-h-[50%] sm:h-auto sm:max-h-none whitespace-pre-wrap break-words overflow-wrap-anywhere"
-          v-html="report"
-        />
-      </ScrollArea>
+      <p v-if="reportError" role="alert" class="text-error-text">{{ reportError }}</p>
+      <p v-if="pdfError" role="alert" class="text-error-text">{{ pdfError }}</p>
+      <p v-if="speechError" role="alert" class="text-error-text">{{ speechError }}</p>
+      <!-- eslint-disable vue/no-v-html -->
+      <div
+        v-if="report"
+        role="region"
+        tabindex="0"
+        aria-label="Relatório gerado por IA"
+        class="prose min-h-0 flex-1 overflow-y-auto break-words rounded-md pr-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        v-html="report"
+      />
+      <!-- eslint-enable vue/no-v-html -->
 
-      <DialogFooter>
+      <DialogFooter class="shrink-0 flex-wrap">
         <DialogClose as-child>
           <Button variant="outline">Cancelar</Button>
         </DialogClose>
         <Button
           :disabled="loading"
           class="mb-3 mt-3 sm:m-0"
-          aria-label="Gerar novo relatório de IA"
           @click="handleGenerateReportClick"
         >
           <Icon v-if="loading" name="lucide:loader-circle" class="animate-spin" />
@@ -246,7 +262,6 @@ async function handleDownloadPdf() {
           v-if="report && !loading"
           :disabled="downloadingPdf"
           variant="secondary"
-          aria-label="Baixar relatório em PDF"
           @click="handleDownloadPdf"
         >
           <Icon v-if="downloadingPdf" name="lucide:loader-circle" class="animate-spin" />
@@ -289,8 +304,3 @@ async function handleDownloadPdf() {
     </DialogContent>
   </Dialog>
 </template>
-<style scoped>
-pre {
-  font-family: inherit;
-}
-</style>

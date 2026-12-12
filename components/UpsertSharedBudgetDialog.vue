@@ -43,6 +43,7 @@ const { handleSubmit, resetForm } = useForm({
 });
 
 const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
 
 const onSubmit = handleSubmit(async (values) => {
   if (!user.value?.uid || !user.value.email) {
@@ -52,6 +53,7 @@ const onSubmit = handleSubmit(async (values) => {
 
   try {
     isSubmitting.value = true;
+    submitError.value = null;
 
     const ownerId = user.value.uid;
     const ownerEmail = user.value.email;
@@ -73,7 +75,7 @@ const onSubmit = handleSubmit(async (values) => {
     resetForm();
   } catch (error) {
     console.error("Erro ao criar orçamento compartilhado:", error);
-    alert("Erro ao criar orçamento compartilhado. Tente novamente.");
+    submitError.value = "Erro ao criar orçamento compartilhado. Tente novamente.";
   } finally {
     isSubmitting.value = false;
   }
@@ -83,7 +85,7 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
   <Dialog :open="props.isOpen" @update:open="(value) => emits('update:isOpen', value)">
     <slot />
-    <DialogContent class="w-[90%] pt-12 sm:pt-6 sm:w-full min-w-fit sm:min-w-auto">
+    <DialogContent class="w-[calc(100%-1rem)] max-h-[92dvh] overflow-y-auto pt-12 sm:pt-6 sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Novo Orçamento Compartilhado</DialogTitle>
         <DialogDescription>
@@ -98,7 +100,7 @@ const onSubmit = handleSubmit(async (values) => {
             <FormLabel class="mb-4">Nome</FormLabel>
             <FormControl>
               <Input
-                class="w-60 sm:w-full"
+                class="w-full"
                 placeholder="Ex: Orçamento da Família"
                 v-bind="componentField"
               />
@@ -107,10 +109,14 @@ const onSubmit = handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
+        <p v-if="submitError" role="alert" class="rounded-md bg-destructive/10 p-3 text-sm text-error-text">
+          {{ submitError }}
+        </p>
+
         <DialogFooter>
           <DialogClose as-child>
             <Button
-              class="w-60 sm:w-auto"
+              class="w-full sm:w-auto"
               type="button"
               variant="outline"
               :disabled="isSubmitting"
@@ -118,7 +124,7 @@ const onSubmit = handleSubmit(async (values) => {
               Cancelar
             </Button>
           </DialogClose>
-          <Button class="mb-3 w-60 sm:w-auto sm:mb-0" type="submit" :disabled="isSubmitting">
+          <Button class="mb-3 w-full sm:w-auto sm:mb-0" type="submit" :disabled="isSubmitting">
             {{ isSubmitting ? "Criando..." : "Criar" }}
           </Button>
         </DialogFooter>

@@ -1,12 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { buildGeminiPartsRequest, callGemini, extractGeminiText } from "~/lib/gemini.js";
+import { buildGeminiPartsRequest, callGemini, extractGeminiText, GeminiApiError } from "~/lib/gemini.js";
 import {
   buildTelegramConfirmationText,
   buildTelegramTransactionPrompt,
   buildTelegramVoiceTransactionPrompt,
   getSaoPauloDateString,
   isExpired,
+  TELEGRAM_PENDING_TTL_MS,
   parseGeminiTransactionJson,
   parseTelegramCallbackData,
   resolveTelegramTransactionDate,
@@ -150,11 +151,23 @@ async function handleTransactionMessage(
     return;
   }
 
+  if (!geminiApiKey) {
+    console.error("NUXT_GEMINI_API_KEY não está configurada no ambiente do servidor.");
+  }
+
   let parsed: ParsedTelegramTransaction;
   try {
     parsed = await parseTransactionFromMessage(geminiApiKey, botToken, message);
   } catch (error) {
     console.error("Erro ao interpretar transação via Telegram:", error);
+    if (error instanceof GeminiApiError || !geminiApiKey) {
+      await sendTelegramMessage(
+        botToken,
+        chatId,
+        "⚠️ O serviço de IA está indisponível no momento. Tente novamente em instantes."
+      );
+      return;
+    }
     await sendTelegramMessage(
       botToken,
       chatId,
@@ -163,11 +176,28 @@ async function handleTransactionMessage(
     return;
   }
 
+  // Housekeeping: drop this chat's unconfirmed transactions older than the retention limit.
+  const stalePending = await db
+    .collection("telegramPendingTransactions")
+    .where("chatId", "==", chatId)
+    .get();
+  await Promise.all(
+    stalePending.docs
+      .filter((doc) => {
+        const createdAt: Date | undefined = doc.data().createdAt?.toDate?.();
+        return createdAt && isExpired(new Date(createdAt.getTime() + TELEGRAM_PENDING_TTL_MS));
+      })
+      .map((doc) => doc.ref.delete())
+  );
+
+  // `expiresAt` backs a Firestore TTL policy (collection `telegramPendingTransactions`,
+  // field `expiresAt`) that removes abandoned records even if the chat goes silent.
   const pendingRef = await db.collection("telegramPendingTransactions").add({
     uid: linkData.uid,
     chatId,
     ...parsed,
     createdAt: FieldValue.serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + TELEGRAM_PENDING_TTL_MS),
   });
 
   await sendTelegramMessage(botToken, chatId, buildTelegramConfirmationText(parsed), {
@@ -204,6 +234,12 @@ async function handleCallbackQuery(
     const pending = pendingDoc.data();
 
     if (!pendingDoc.exists || !pending || pending.chatId !== chatId) {
+      return { status: "not-found" as const };
+    }
+
+    const createdAt: Date | undefined = pending.createdAt?.toDate?.();
+    if (createdAt && isExpired(new Date(createdAt.getTime() + TELEGRAM_PENDING_TTL_MS))) {
+      tx.delete(pendingRef);
       return { status: "not-found" as const };
     }
 

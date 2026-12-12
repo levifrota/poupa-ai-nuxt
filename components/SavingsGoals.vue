@@ -111,8 +111,8 @@ watch(goals, notifyGoalDeadlines, { deep: true });
 </script>
 
 <template>
-  <ScrollArea class="col-span-2 h-full rounded-md border p-6">
-    <div class="flex items-center justify-between mb-4">
+  <ScrollArea class="rounded-xl border bg-card p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
       <h2 class="text-xl font-semibold">Metas de Economia</h2>
       <Button size="sm" @click="openNewGoalDialog">Nova meta</Button>
     </div>
@@ -129,7 +129,7 @@ watch(goals, notifyGoalDeadlines, { deep: true });
 
     <div
       v-else-if="goals.length === 0"
-      class="flex flex-col items-center justify-center h-40 text-gray-500 dark:text-gray-400"
+      class="flex flex-col items-center justify-center h-40 text-muted-foreground"
       role="status"
     >
       <Icon name="lucide:piggy-bank" class="w-12 h-12 mb-2" aria-hidden="true" />
@@ -150,9 +150,9 @@ watch(goals, notifyGoalDeadlines, { deep: true });
           goal.isNearingDeadline ? ', prazo se aproximando' : ''
         }`"
       >
-        <div class="flex justify-between items-center">
-          <span class="text-sm font-medium dark:text-white">{{ goal.name }}</span>
-          <div class="flex items-center gap-1">
+        <div class="flex justify-between items-center gap-2">
+          <span class="min-w-0 break-words text-sm font-medium dark:text-white">{{ goal.name }}</span>
+          <div class="flex shrink-0 items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
@@ -182,32 +182,32 @@ watch(goals, notifyGoalDeadlines, { deep: true });
         >
           <div
             class="h-2 rounded-full"
-            :class="goal.isCompleted ? 'bg-green-500' : 'bg-primary'"
+            :class="goal.isCompleted ? 'bg-success-text' : 'bg-primary'"
             :style="{ width: `${goal.percentage}%` }"
           />
         </div>
 
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-muted-foreground">
           {{ formatCurrency(goal.currentAmount) }} de {{ formatCurrency(goal.targetAmount) }}
           ({{ goal.percentage }}%) — prazo em {{ formatDate(goal.deadline) }}
         </p>
 
         <p
           v-if="goal.isCompleted"
-          class="text-xs text-green-600 dark:text-green-400 font-semibold"
+          class="text-xs text-success-text font-semibold"
         >
           Meta concluída! 🎉
         </p>
         <p
           v-else-if="goal.isOverdue"
-          class="text-xs text-red-600 dark:text-red-400 font-semibold"
+          class="text-xs text-error-text font-semibold"
           role="alert"
         >
           Prazo vencido
         </p>
         <p
           v-else-if="goal.isNearingDeadline"
-          class="text-xs text-amber-600 dark:text-amber-400 font-semibold"
+          class="text-xs text-warning-text font-semibold"
         >
           Prazo se aproximando ({{ goal.daysRemaining }} dia(s) restante(s))
         </p>

@@ -37,7 +37,7 @@
     <!-- Spotlight para destacar o elemento -->
     <div
       v-if="currentStepConfig"
-      class="absolute transition-all duration-300 pointer-events-none"
+      class="absolute transition-all duration-300 motion-reduce:transition-none pointer-events-none"
       :style="spotlightStyle"
       aria-hidden="true"
     >
@@ -56,7 +56,12 @@
     <div
       v-if="currentStepConfig"
       ref="cardRef"
-      class="absolute bg-card border rounded-lg shadow-2xl p-4 sm:p-6 max-w-[90vw] sm:max-w-md z-10 transition-all duration-300"
+      :class="[
+        isMobile
+          ? 'w-full rounded-t-2xl border-x-0 border-b-0 pb-[calc(1rem+env(safe-area-inset-bottom))]'
+          : 'absolute w-96 max-w-[calc(100vw-2rem)] rounded-lg',
+        'bg-card border shadow-2xl p-4 sm:p-6 z-10 transition-[top,left] duration-300 motion-reduce:transition-none',
+      ]"
       :style="cardStyle"
       role="document"
       tabindex="-1"
@@ -230,281 +235,44 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { ONBOARDING_STEPS as steps } from "~/constants/onboardingSteps.js";
+import { placeCard, scrollDeltaToReveal } from "~/lib/tourPlacement.js";
+
+// Below this width the card is a bottom sheet (a floating card would cover large targets).
+const MOBILE_BREAKPOINT = 1024;
+// The footer navigation only exists below this width.
+const FOOTER_BREAKPOINT = 768;
+const CARD_MARGIN = 16;
+const SPOTLIGHT_PADDING = 8;
+const MAX_REVEAL_ATTEMPTS = 3;
+const FOOTER_SELECTOR = '[aria-label="Navegação principal"]';
 
 const router = useRouter();
 const onboardingStore = useOnboardingStore();
 
-interface OnboardingStep {
-  title: string;
-  description: string;
-  icon: string;
-  route: string;
-  targetSelector: string;
-  position: "top" | "bottom" | "left" | "right";
-  tips?: string[];
-}
-
-const steps: OnboardingStep[] = [
-  {
-    title: "Bem-vindo ao Poupa.ai! 👋",
-    description:
-      "Vamos fazer um tour rápido para você conhecer as principais funcionalidades.",
-    icon: "lucide:rocket",
-    route: "/",
-    targetSelector: "body",
-    position: "top",
-    tips: [
-      "Você pode pular ou pausar a qualquer momento",
-      "Pode refazer o tour nas configurações",
-      "Use as setas do teclado ou Tab para navegar pelos passos",
-    ],
-  },
-  {
-    title: "Adicionar Transação",
-    description: "Clique aqui para adicionar suas receitas, despesas e investimentos.",
-    icon: "lucide:plus-circle",
-    route: "/",
-    targetSelector: '[aria-label="Adicionar transação"]',
-    position: "right",
-    tips: [
-      "Registre receitas, despesas e investimentos",
-      "Categorize suas transações e adicione tags livres (ex: 'viagem-2026')",
-      "Marque como recorrente ou como conta a pagar, se necessário",
-    ],
-  },
-  {
-    title: "Adicionar por Voz",
-    description:
-      "Registre uma transação apenas falando, sem precisar preencher formulários.",
-    icon: "lucide:mic",
-    route: "/",
-    targetSelector: '[aria-label="Adicionar transação por voz"]',
-    position: "right",
-    tips: [
-      'Diga algo como "gastei 50 reais em mercado"',
-      "Revise e confirme antes de salvar",
-      "Recurso de acessibilidade para quem prefere ou precisa usar a voz",
-    ],
-  },
-  {
-    title: "Transações Recorrentes",
-    description:
-      "Marque transações como semanais, mensais ou anuais e confirme as próximas ocorrências por aqui.",
-    icon: "lucide:repeat",
-    route: "/",
-    targetSelector: '[aria-label="Transações recorrentes pendentes"]',
-    position: "bottom",
-    tips: [
-      "Aparece somente quando há ocorrências pendentes de confirmação",
-      "Confirme ou pule cada ocorrência",
-      "Economize tempo com lançamentos que se repetem",
-    ],
-  },
-  {
-    title: "Contas a Pagar",
-    description: "Acompanhe lembretes de contas com vencimento próximo.",
-    icon: "lucide:calendar-clock",
-    route: "/",
-    targetSelector: '[aria-label="Contas a pagar próximas do vencimento"]',
-    position: "bottom",
-    tips: [
-      "Aparece somente quando há contas próximas do vencimento",
-      "Marque como paga diretamente pelo lembrete",
-      "Você também recebe uma notificação do navegador",
-    ],
-  },
-  {
-    title: "Contas e Carteiras",
-    description:
-      "Organize suas finanças em múltiplas contas: conta corrente, cartão de crédito, dinheiro, etc.",
-    icon: "lucide:wallet",
-    route: "/",
-    targetSelector: '[aria-label="Saldo por conta"]',
-    position: "right",
-    tips: [
-      "Veja o saldo individual de cada conta",
-      "Associe transações a uma conta específica",
-      "Some tudo no saldo global do resumo financeiro",
-    ],
-  },
-  {
-    title: "Resumo Financeiro",
-    description: "Acompanhe seu saldo, receitas, despesas e investimentos em tempo real.",
-    icon: "lucide:wallet",
-    route: "/",
-    targetSelector: '[aria-label*="Saldo"]',
-    position: "bottom",
-    tips: [
-      "Veja seu saldo atual",
-      "Acompanhe receitas e despesas",
-      "Monitore seus investimentos",
-      "Exiba os valores na moeda de sua preferência (configurável em Configurações)",
-    ],
-  },
-  {
-    title: "Metas de Economia",
-    description: "Crie metas com valor alvo e prazo, e acompanhe o progresso.",
-    icon: "lucide:piggy-bank",
-    route: "/",
-    targetSelector: '[aria-label="Metas de economia"]',
-    position: "left",
-    tips: [
-      "Defina um valor alvo e um prazo",
-      "Acompanhe o progresso com uma barra visual",
-      "Receba um aviso quando o prazo estiver se aproximando",
-    ],
-  },
-  {
-    title: "Orçamentos por Categoria",
-    description:
-      "Veja seus gastos por categoria e o quanto ainda resta do limite mensal definido.",
-    icon: "lucide:bar-chart-3",
-    route: "/",
-    targetSelector: '[aria-label="Gastos e orçamentos por categoria"]',
-    position: "left",
-    tips: [
-      "Defina os limites mensais em Configurações",
-      "Alerta visual quando o gasto se aproxima do limite",
-      "Alerta quando o limite é ultrapassado",
-    ],
-  },
-  {
-    title: "Gráficos e Análises",
-    description: "Visualize a distribuição dos seus gastos por categoria e tipo.",
-    icon: "lucide:pie-chart",
-    route: "/",
-    targetSelector: '[aria-label="Gráfico de pizza da distribuição de transações"]',
-    position: "right",
-    tips: [
-      "Veja gastos por categoria",
-      "Analise porcentagens",
-      "Identifique padrões de consumo",
-    ],
-  },
-  {
-    title: "Chat com IA",
-    description: "Converse com a IA e faça perguntas sobre suas próprias finanças.",
-    icon: "lucide:message-circle",
-    route: "/",
-    targetSelector: '[aria-label="Abrir chat com IA sobre suas finanças"]',
-    position: "right",
-    tips: [
-      'Pergunte, por exemplo, "quanto gastei com mercado este mês?"',
-      "As respostas usam o histórico das suas transações",
-      "Complementa o relatório de IA com perguntas livres",
-    ],
-  },
-  {
-    title: "Lista de Transações",
-    description: "Acesse todas as suas transações com filtros e busca.",
-    icon: "lucide:arrow-left-right",
-    route: "/transactions",
-    targetSelector: '[aria-label="Navegar para Transações"]',
-    position: "top",
-    tips: [
-      "Busque transações específicas",
-      "Edite ou exclua registros",
-      "Ordene por data, valor ou tipo",
-      "Filtre também por tags",
-    ],
-  },
-  {
-    title: "Exportar para CSV",
-    description: "Exporte as transações do período selecionado para uma planilha (CSV).",
-    icon: "lucide:download",
-    route: "/transactions",
-    targetSelector: '[aria-label="Exportar transações para CSV"]',
-    position: "bottom",
-    tips: [
-      "Útil para levar seus dados a uma planilha ou contador",
-      "Respeita o período de datas selecionado",
-      "Fica desabilitado quando não há transações para exportar",
-    ],
-  },
-  {
-    title: "Relatório com IA",
-    description:
-      "Gere relatórios inteligentes sobre suas finanças com análises e dicas personalizadas.",
-    icon: "lucide:bot",
-    route: "/",
-    targetSelector: '[aria-label="Abrir diálogo de relatório de IA"]',
-    position: "right",
-    tips: [
-      "Análise inteligente das suas finanças",
-      "Dicas personalizadas de economia",
-      "Exporte em PDF ou ouça o relatório em voz alta",
-    ],
-  },
-  {
-    title: "Configurações",
-    description:
-      "Personalize temas, fontes, moeda de exibição e gerencie orçamentos compartilhados.",
-    icon: "lucide:settings",
-    route: "/settings",
-    targetSelector: '[aria-label="Navegar para Configurações"]',
-    position: "top",
-    tips: [
-      "Temas para daltonismo e alto contraste",
-      "Ajuste de tamanho de fonte e fonte para dislexia",
-      "Moeda de exibição e orçamentos compartilhados",
-    ],
-  },
-  {
-    title: "Moeda de Exibição",
-    description:
-      "Escolha em qual moeda os valores devem ser exibidos em todo o aplicativo.",
-    icon: "lucide:coins",
-    route: "/settings",
-    targetSelector: "#currency-label",
-    position: "bottom",
-    tips: [
-      "Disponível em real, dólar, euro e libra",
-      "Os valores são convertidos automaticamente com taxas de câmbio",
-      "Os dados continuam armazenados em reais (BRL)",
-    ],
-  },
-  {
-    title: "Orçamentos Compartilhados",
-    description:
-      "Convide outras pessoas por e-mail para acompanhar um orçamento em conjunto.",
-    icon: "lucide:users",
-    route: "/settings",
-    targetSelector: '[aria-label="Orçamentos compartilhados"]',
-    position: "top",
-    tips: [
-      "Defina limites mensais por categoria para o orçamento compartilhado",
-      "Convites são enviados por e-mail e aceitos pelo convidado",
-      "Aparece somente depois de criar ou aceitar um orçamento compartilhado",
-    ],
-  },
-  {
-    title: "Perfil do Usuário",
-    description: "Gerencie suas informações pessoais e preferências da conta.",
-    icon: "lucide:user",
-    route: "/",
-    targetSelector: '[aria-label="Menu do usuário"]',
-    position: "bottom",
-    tips: [
-      "Atualize seus dados pessoais",
-      "Altere sua senha",
-      "Faça logout quando necessário",
-    ],
-  },
-];
-
 const currentStepConfig = computed(() => steps[onboardingStore.currentStep]);
 const isLastStep = computed(() => onboardingStore.currentStep === steps.length - 1);
 
-const spotlightStyle = ref({});
-const cardStyle = ref({});
+const spotlightStyle = ref<Record<string, string>>({});
+const cardStyle = ref<Record<string, string>>({});
 const isMobile = ref(false);
 const showSkipDialog = ref(false);
 const cardRef = ref<HTMLElement | null>(null);
 let previouslyFocusedElement: HTMLElement | null = null;
+let targetElement: Element | null = null;
+let resizeObserver: ResizeObserver | undefined;
+let frame = 0;
+let updateToken = 0;
 
-// Detectar se é mobile
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const viewportSize = () => ({
+  width: window.visualViewport?.width ?? window.innerWidth,
+  height: window.visualViewport?.height ?? window.innerHeight,
+});
+
 const checkIsMobile = () => {
-  isMobile.value = window.innerWidth < 768;
+  isMobile.value = window.innerWidth < MOBILE_BREAKPOINT;
 };
 
 const navigateToStepRoute = async () => {
@@ -513,308 +281,166 @@ const navigateToStepRoute = async () => {
   if (step && router.currentRoute.value.path !== step.route) {
     await router.push(step.route);
     await nextTick();
-    // Aguardar um pouco mais para garantir que a página carregou
+    // Give the destination page time to render its widgets.
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
 };
 
-const scrollToElement = (
-  element: Element,
-  isFooterElement: boolean = false,
-  isBodyElement: boolean = false
-) => {
-  const rect = element.getBoundingClientRect();
-  const viewportHeight = window.innerHeight;
-  const viewportWidth = window.innerWidth;
+const usesFooter = () => window.innerWidth < FOOTER_BREAKPOINT;
+let lastUsedFooter = false;
 
-  // Para elementos do footer no mobile, não fazer scroll - eles já estão fixos na parte inferior
-  if (isFooterElement && isMobile.value) {
-    return Promise.resolve();
+const findTarget = (): Element | null => {
+  const step = currentStepConfig.value;
+  if (!step) return null;
+
+  if (usesFooter() && step.footerTarget) {
+    return document.querySelector(FOOTER_SELECTOR)?.querySelector(step.targetSelector) ?? null;
   }
-
-  // Para o elemento body (primeiro passo), fazer scroll para o topo
-  if (isBodyElement) {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth",
-    });
-    return new Promise((resolve) => setTimeout(resolve, 400));
-  }
-
-  // Verificar se o elemento está visível na viewport
-  const isVisible =
-    rect.top >= 0 &&
-    rect.left >= 0 &&
-    rect.bottom <= viewportHeight &&
-    rect.right <= viewportWidth;
-
-  if (!isVisible) {
-    // Calcular a posição ideal para scroll
-    const footerHeight = isMobile.value ? 52 : 0;
-    const headerHeight = isMobile.value ? 0 : 60;
-    const cardHeight = 320; // Altura estimada do card + padding
-
-    let scrollTop = window.scrollY;
-    let scrollLeft = window.scrollX;
-
-    // Scroll vertical
-    if (rect.top < headerHeight) {
-      // Elemento acima da viewport
-      scrollTop = window.scrollY + rect.top - headerHeight - 20;
-    } else if (rect.bottom > viewportHeight - footerHeight) {
-      // Elemento abaixo da viewport
-      scrollTop =
-        window.scrollY + rect.bottom - viewportHeight + footerHeight + cardHeight + 20;
-    }
-
-    // Scroll horizontal (para desktop)
-    if (!isMobile.value) {
-      if (rect.left < 0) {
-        scrollLeft = window.scrollX + rect.left - 20;
-      } else if (rect.right > viewportWidth) {
-        scrollLeft = window.scrollX + rect.right - viewportWidth + 20;
-      }
-    }
-
-    // Fazer o scroll suave
-    window.scrollTo({
-      top: Math.max(0, scrollTop),
-      left: Math.max(0, scrollLeft),
-      behavior: "smooth",
-    });
-
-    // Aguardar o scroll completar antes de atualizar as posições
-    return new Promise((resolve) => setTimeout(resolve, 400));
-  }
-
-  return Promise.resolve();
+  return document.querySelector(step.targetSelector);
 };
 
-const updatePositions = async () => {
-  if (!onboardingStore.isOnboardingActive) return;
-  const step = currentStepConfig.value;
-  if (!step) return;
+const footerHeight = () =>
+  usesFooter() ? (document.querySelector(FOOTER_SELECTOR)?.getBoundingClientRect().height ?? 0) : 0;
 
-  checkIsMobile();
+/** Resolves once the scroll position stops changing (or after `maxMs`). */
+const waitForScrollEnd = (maxMs = 1500) =>
+  new Promise<void>((resolve) => {
+    let last = window.scrollY;
+    let still = 0;
+    const start = performance.now();
+    const tick = () => {
+      const elapsed = performance.now() - start;
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+      // A smooth scroll can take a few frames to start moving, so ignore early stillness.
+      if ((still >= 3 && elapsed > 120) || elapsed > maxMs) resolve();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
 
-  // Para mobile, buscar especificamente no footer para os passos de navegação
-  let element: Element | null = null;
-  let isFooterElement = false;
-  let isBodyElement = false;
+const isBodyTarget = (element: Element | null) => element?.tagName.toLowerCase() === "body";
 
-  if (
-    isMobile.value &&
-    (step.title === "Lista de Transações" ||
-      step.title === "Configurações" ||
-      step.title === "Perfil do Usuário")
-  ) {
-    // Buscar o elemento dentro do footer (Menubar com aria-label="Navegação principal")
-    const footer = document.querySelector('[aria-label="Navegação principal"]');
-    if (footer) {
-      element = footer.querySelector(step.targetSelector);
-      isFooterElement = true;
-    }
+/** Measures the card and applies spotlight and card styles without scrolling. */
+const positionOnly = () => {
+  if (!onboardingStore.isOnboardingActive || !currentStepConfig.value) return;
+
+  const viewport = viewportSize();
+  const target = targetElement && document.contains(targetElement) ? targetElement : null;
+  const hasSpotlight = target !== null && !isBodyTarget(target);
+
+  if (hasSpotlight) {
+    const rect = target.getBoundingClientRect();
+    spotlightStyle.value = {
+      top: `${rect.top - SPOTLIGHT_PADDING}px`,
+      left: `${rect.left - SPOTLIGHT_PADDING}px`,
+      width: `${rect.width + SPOTLIGHT_PADDING * 2}px`,
+      height: `${rect.height + SPOTLIGHT_PADDING * 2}px`,
+    };
   } else {
-    element = document.querySelector(step.targetSelector);
-    // Verificar se é o elemento body (primeiro passo)
-    if (element && element.tagName.toLowerCase() === "body") {
-      isBodyElement = true;
-    }
+    spotlightStyle.value = { display: "none" };
   }
 
-  if (!element) {
-    console.warn(`Elemento não encontrado: ${step.targetSelector}`);
-    // Fallback para centralizar se o elemento não for encontrado
-    if (isMobile.value) {
-      spotlightStyle.value = {
-        top: "40%",
-        left: "50%",
-        width: "90vw",
-        height: "200px",
-        transform: "translate(-50%, -50%)",
-      };
-
-      cardStyle.value = {
-        bottom: "80px", // Acima do footer
-        left: "50%",
-        transform: "translateX(-50%)",
-      };
-    } else {
-      spotlightStyle.value = {
-        top: "50%",
-        left: "50%",
-        width: "400px",
-        height: "300px",
-        transform: "translate(-50%, -50%)",
-      };
-
-      cardStyle.value = {
-        top: "50%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-      };
-    }
+  if (isMobile.value) {
+    // Bottom sheet above the footer: full width, scrolls internally if the content is tall.
+    const offset = footerHeight();
+    cardStyle.value = {
+      position: "fixed",
+      left: "0px",
+      right: "0px",
+      bottom: `${offset}px`,
+      maxHeight: `${Math.max(160, viewport.height - offset - CARD_MARGIN)}px`,
+      overflowY: "auto",
+    };
     return;
   }
 
-  // Fazer scroll para o elemento se necessário
-  await scrollToElement(element, isFooterElement, isBodyElement);
+  const card = cardRef.value?.getBoundingClientRect();
+  const size = { width: card?.width ?? 384, height: card?.height ?? 320 };
 
-  // Recalcular rect após o scroll
-  const rect = element.getBoundingClientRect();
-  const padding = 8;
-
-  // Posição do spotlight
-  spotlightStyle.value = {
-    top: `${rect.top - padding}px`,
-    left: `${rect.left - padding}px`,
-    width: `${rect.width + padding * 2}px`,
-    height: `${rect.height + padding * 2}px`,
-  };
-
-  // Posição do card baseada na posição definida
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
-
-  // Altura do footer (52px = h-13)
-  const footerHeight = 52;
-  const cardPadding = 20;
-
-  if (isMobile.value) {
-    // No mobile, sempre posicionar acima do footer ou abaixo do elemento
-    const cardHeight = 320; // Altura estimada do card
-
-    let top = 0;
-    const left = viewportWidth / 2;
-    const transform = "translateX(-50%)";
-
-    // Para passos 5, 7 e 8 (elementos do footer), sempre posicionar acima do footer inteiro
-    if (
-      step.title === "Lista de Transações" ||
-      step.title === "Configurações" ||
-      step.title === "Perfil do Usuário"
-    ) {
-      // Posicionar o card acima do footer, garantindo que o footer fique visível
-      const footerTop = viewportHeight - footerHeight;
-      top = Math.max(footerTop - cardHeight - cardPadding, cardPadding);
-    } else if (step.title === "Bem-vindo ao Poupa.ai! 👋") {
-      // Para o primeiro passo (body), sempre posicionar no topo
-      top = cardPadding;
-    } else {
-      // Para outros passos, verificar se o elemento está na metade superior ou inferior da tela
-      const elementMiddle = rect.top + rect.height / 2;
-      const viewportMiddle = viewportHeight / 2;
-
-      if (elementMiddle < viewportMiddle) {
-        // Elemento na parte superior - posicionar card abaixo
-        top = Math.min(
-          rect.bottom + cardPadding,
-          viewportHeight - cardHeight - footerHeight - cardPadding
-        );
-      } else {
-        // Elemento na parte inferior - posicionar card acima
-        top = Math.max(rect.top - cardHeight - cardPadding, cardPadding);
-      }
-    }
-
+  if (!hasSpotlight) {
     cardStyle.value = {
-      top: `${top}px`,
-      left: `${left}px`,
-      transform,
+      top: `${Math.max(CARD_MARGIN, (viewport.height - size.height) / 2)}px`,
+      left: `${Math.max(CARD_MARGIN, (viewport.width - size.width) / 2)}px`,
     };
-  } else {
-    // Desktop - usar posicionamento original
-    const cardWidth = 384; // max-w-md
-    const cardHeight = 320; // Altura estimada do card
-    let top = 0;
-    let left = 0;
+    return;
+  }
 
-    // Para passos 5, 6, 7 e 8, garantir que o card não cubra o spotlight
-    const isNavigationStep =
-      step.title === "Lista de Transações" ||
-      step.title === "Relatório com IA" ||
-      step.title === "Configurações" ||
-      step.title === "Perfil do Usuário";
+  const position = placeCard(
+    target.getBoundingClientRect(),
+    size,
+    viewport,
+    currentStepConfig.value.position,
+    CARD_MARGIN + SPOTLIGHT_PADDING,
+    CARD_MARGIN
+  );
+  cardStyle.value = { top: `${position.top}px`, left: `${position.left}px` };
+};
 
-    if (isNavigationStep) {
-      // Calcular posição baseada na position definida, mas ajustar se necessário
-      const preferredPosition = step.position;
+const schedulePosition = () => {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    positionOnly();
+  });
+};
 
-      switch (preferredPosition) {
-        case "top":
-          top = rect.top - cardHeight - cardPadding;
-          left = rect.left + rect.width / 2 - cardWidth / 2;
+const observeTarget = () => {
+  resizeObserver?.disconnect();
+  if (typeof ResizeObserver === "undefined") return;
 
-          // Se não couber acima, tentar embaixo
-          if (top < cardPadding) {
-            top = rect.bottom + cardPadding;
-          }
-          break;
-        case "bottom":
-          top = rect.bottom + cardPadding;
-          left = rect.left + rect.width / 2 - cardWidth / 2;
+  resizeObserver = new ResizeObserver(schedulePosition);
+  if (cardRef.value) resizeObserver.observe(cardRef.value);
+  if (targetElement && !isBodyTarget(targetElement)) resizeObserver.observe(targetElement);
+};
 
-          // Se não couber embaixo, tentar acima
-          if (top + cardHeight > viewportHeight - cardPadding) {
-            top = rect.top - cardHeight - cardPadding;
-          }
-          break;
-        case "left":
-          top = rect.top + rect.height / 2 - cardHeight / 2;
-          left = rect.left - cardWidth - cardPadding;
+/** Extra scroll room so targets at the very end of the page can rise above the bottom sheet. */
+const reserveSheetSpace = (height: number) => {
+  document.documentElement.style.paddingBottom = height > 0 ? `${height + CARD_MARGIN}px` : "";
+};
 
-          // Se não couber à esquerda, tentar à direita
-          if (left < cardPadding) {
-            left = rect.right + cardPadding;
-          }
-          break;
-        case "right":
-          top = rect.top + rect.height / 2 - cardHeight / 2;
-          left = rect.right + cardPadding;
+/** Brings the target into view, clear of the card, then positions everything. */
+const updatePositions = async () => {
+  if (!onboardingStore.isOnboardingActive || !currentStepConfig.value) return;
 
-          // Se não couber à direita, tentar à esquerda
-          if (left + cardWidth > viewportWidth - cardPadding) {
-            left = rect.left - cardWidth - cardPadding;
-          }
-          break;
-      }
-    } else {
-      // Para outros passos, usar posicionamento original
-      switch (step.position) {
-        case "top":
-          top = rect.top - 280 - cardPadding;
-          left = rect.left + rect.width / 2 - cardWidth / 2;
-          break;
-        case "bottom":
-          top = rect.bottom + cardPadding;
-          left = rect.left + rect.width / 2 - cardWidth / 2;
-          break;
-        case "left":
-          top = rect.top + rect.height / 2 - 140;
-          left = rect.left - cardWidth - cardPadding;
-          break;
-        case "right":
-          top = rect.top + rect.height / 2 - 140;
-          left = rect.right + cardPadding;
-          break;
-      }
+  const token = ++updateToken;
+  checkIsMobile();
+  lastUsedFooter = usesFooter();
+  targetElement = findTarget();
+
+  if (!targetElement) {
+    console.warn(`Elemento não encontrado: ${currentStepConfig.value.targetSelector}`);
+  }
+
+  await nextTick();
+  positionOnly();
+  observeTarget();
+  reserveSheetSpace(isMobile.value ? (cardRef.value?.getBoundingClientRect().height ?? 0) : 0);
+
+  const target = targetElement;
+  if (!target || isBodyTarget(target)) {
+    if (isBodyTarget(target)) {
+      const animate = !prefersReducedMotion() && window.scrollY < viewportSize().height;
+      window.scrollTo({ top: 0, behavior: animate ? "smooth" : "auto" });
     }
+    return;
+  }
+  // Footer items are fixed to the bottom of the screen and never need scrolling.
+  if (usesFooter() && currentStepConfig.value.footerTarget) return;
 
-    // Garantir que o card fique dentro da viewport
-    if (left < cardPadding) left = cardPadding;
-    if (left + cardWidth > viewportWidth - cardPadding) {
-      left = viewportWidth - cardWidth - cardPadding;
-    }
-    if (top < cardPadding) top = cardPadding;
-    if (top + cardHeight > viewportHeight - cardPadding) {
-      top = viewportHeight - cardHeight - cardPadding;
-    }
+  // Smooth scrolling over a long page can outlast the wait, so measure again and correct.
+  for (let attempt = 0; attempt < MAX_REVEAL_ATTEMPTS; attempt++) {
+    const sheetHeight = isMobile.value ? (cardRef.value?.getBoundingClientRect().height ?? 0) : 0;
+    const visibleBottom = viewportSize().height - footerHeight() - sheetHeight;
+    const delta = scrollDeltaToReveal(target.getBoundingClientRect(), 0, visibleBottom, CARD_MARGIN);
+    if (Math.abs(delta) < 1) break;
 
-    cardStyle.value = {
-      top: `${top}px`,
-      left: `${left}px`,
-    };
+    // Long distances jump: a multi-screen smooth scroll is slow and a lot of motion.
+    const animate = !prefersReducedMotion() && Math.abs(delta) < viewportSize().height;
+    window.scrollBy({ top: delta, behavior: animate ? "smooth" : "auto" });
+    await waitForScrollEnd();
+    if (token !== updateToken) return;
+    positionOnly();
   }
 };
 
@@ -877,16 +503,33 @@ const handleKeyDown = (event: KeyboardEvent) => {
   trapFocus(event);
 };
 
-// Adicionar listener de teclado
+const handleViewportChange = () => {
+  if (!onboardingStore.isOnboardingActive) return;
+  const wasMobile = isMobile.value;
+  checkIsMobile();
+  // Crossing a breakpoint changes the layout and the target (footer vs header).
+  if (wasMobile !== isMobile.value || lastUsedFooter !== usesFooter()) updatePositions();
+  else schedulePosition();
+};
+
 onMounted(() => {
   checkIsMobile();
-  window.addEventListener("resize", updatePositions);
+  window.addEventListener("resize", handleViewportChange);
+  window.addEventListener("scroll", schedulePosition, { passive: true });
+  window.visualViewport?.addEventListener("resize", handleViewportChange);
+  window.visualViewport?.addEventListener("scroll", schedulePosition);
   window.addEventListener("keydown", handleKeyDown);
 });
 
 onUnmounted(() => {
-  window.removeEventListener("resize", updatePositions);
+  window.removeEventListener("resize", handleViewportChange);
+  window.removeEventListener("scroll", schedulePosition);
+  window.visualViewport?.removeEventListener("resize", handleViewportChange);
+  window.visualViewport?.removeEventListener("scroll", schedulePosition);
   window.removeEventListener("keydown", handleKeyDown);
+  resizeObserver?.disconnect();
+  if (frame) cancelAnimationFrame(frame);
+  reserveSheetSpace(0);
 });
 
 // Mover o foco para o card ao abrir o tour, e devolvê-lo ao elemento
@@ -898,9 +541,15 @@ watch(
       previouslyFocusedElement = document.activeElement as HTMLElement | null;
       await nextTick();
       cardRef.value?.focus();
-    } else if (previouslyFocusedElement) {
-      previouslyFocusedElement.focus();
-      previouslyFocusedElement = null;
+      await updatePositions();
+    } else {
+      resizeObserver?.disconnect();
+      targetElement = null;
+      reserveSheetSpace(0);
+      if (previouslyFocusedElement) {
+        previouslyFocusedElement.focus();
+        previouslyFocusedElement = null;
+      }
     }
   }
 );
@@ -922,18 +571,3 @@ watch(
   { immediate: true }
 );
 </script>
-
-<style scoped>
-/* Screen reader only class for accessibility */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-</style>

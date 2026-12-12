@@ -3,7 +3,7 @@
     <div class="flex flex-col items-center justify-center">
       <div class="w-full max-w-md space-y-4">
         <header class="flex flex-col items-center justify-center space-y-2">
-          <img src="/logo.svg" alt="Poupa grana" class="w-48" >
+          <BrandLogo size="lg" />
           <h1 class="text-2xl font-bold">Recuperar senha</h1>
           <p class="text-center text-sm text-muted-foreground">
             Informe seu email e enviaremos um link para redefinir sua senha.
@@ -54,13 +54,7 @@
         </p>
       </div>
     </div>
-    <div class="hidden bg-muted lg:block">
-      <img
-        src="/login.png"
-        alt="Imagem de um celular com um gráfico de finanças"
-        class="h-screen w-full object-cover"
-      >
-    </div>
+    <AuthAside />
   </div>
 </template>
 
@@ -85,6 +79,8 @@ watch(
 definePageMeta({
   layout: "auth",
 });
+
+useHead({ title: "Recuperar senha — Poupa.ai" });
 
 const { handleForgotPassword, loading, error, clearError } = useAuth();
 

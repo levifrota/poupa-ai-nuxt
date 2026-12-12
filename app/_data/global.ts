@@ -1,6 +1,6 @@
 import { logOut } from "~/service/authService.js";
 
-export const handleLogout = async (router: unknown) => {
+export const handleLogout = async (router: { push: (to: string) => unknown }) => {
   try {
     await logOut();
     router.push("/login");

@@ -5,10 +5,11 @@ import { Calendar } from '@/components/ui/calendar'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { computed } from 'vue'
+import { computed, type HTMLAttributes } from 'vue'
 
 const props = defineProps<{
   modelValue?: string | number | Date
+  class?: HTMLAttributes['class']
 }>()
 
 const emits = defineEmits<{
@@ -80,7 +81,8 @@ const formattedDate = computed(() => {
         :class="
           cn(
             'w-60 sm:w-[280px] justify-start text-left font-normal',
-            !props.modelValue && 'text-muted-foreground'
+            !props.modelValue && 'text-muted-foreground',
+            props.class
           )
         "
       >
@@ -91,6 +93,7 @@ const formattedDate = computed(() => {
     <PopoverContent class="w-auto p-0" align="start">
       <Calendar
         v-model="internalValue"
+        :default-placeholder="internalValue"
         locale="pt-BR"
         :weekday-format="'short'"
         class="rounded-md border"

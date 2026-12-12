@@ -84,7 +84,7 @@
               <Button
                 type="button"
                 variant="outline"
-                class="w-full justify-start text-destructive hover:text-destructive"
+                class="w-full justify-start text-error-text hover:text-error-text"
                 @click="confirmDeleteAccount"
               >
                 <Icon name="lucide:trash-2" class="mr-2 h-4 w-4" />
@@ -404,17 +404,20 @@ const changePassword = async () => {
     alert("Senha alterada com sucesso!");
   } catch (error: unknown) {
     console.error("Erro ao alterar senha:", error);
+    const code = getErrorCode(error);
 
-    if (
-      error.code === "auth/wrong-password" ||
-      error.code === "auth/invalid-credential"
-    ) {
+    if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
       alert("Senha atual incorreta.");
     } else {
       alert("Erro ao alterar senha. Tente novamente.");
     }
   }
 };
+
+const getErrorCode = (error: unknown) =>
+  typeof error === "object" && error !== null && "code" in error
+    ? String(error.code)
+    : undefined;
 
 const confirmDeleteAccount = async () => {
   if (!user.value) return;
@@ -455,13 +458,11 @@ const confirmDeleteAccount = async () => {
     await router.push("/login");
   } catch (error: unknown) {
     console.error("Erro ao excluir conta:", error);
+    const code = getErrorCode(error);
 
-    if (
-      error.code === "auth/wrong-password" ||
-      error.code === "auth/invalid-credential"
-    ) {
+    if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
       alert("Credenciais incorretas.");
-    } else if (error.code === "auth/requires-recent-login") {
+    } else if (code === "auth/requires-recent-login") {
       alert("Por favor, faça login novamente antes de excluir sua conta.");
     } else {
       alert("Erro ao excluir conta. Tente novamente.");

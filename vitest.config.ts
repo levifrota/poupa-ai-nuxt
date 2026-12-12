@@ -5,6 +5,8 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     globals: true,
+    // Playwright specs live in e2e/ and run with `npm run e2e`.
+    include: ["tests/**/*.test.ts"],
   },
   resolve: {
     alias: {

@@ -173,7 +173,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
       Convide outras pessoas por e-mail para acompanhar limites de gastos em conjunto.
     </p>
 
-    <div v-if="fetchError" role="alert" class="text-red-500 mb-2">{{ fetchError }}</div>
+    <div v-if="fetchError" role="alert" class="text-error-text mb-2">{{ fetchError }}</div>
 
     <div
       v-if="isLoading"
@@ -187,7 +187,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
 
     <div
       v-else-if="sharedBudgets.length === 0"
-      class="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400"
+      class="flex flex-col items-center justify-center h-32 text-muted-foreground"
       role="status"
     >
       <Icon name="lucide:users" class="w-10 h-10 mb-2" aria-hidden="true" />
@@ -280,7 +280,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
           <p
             v-if="inviteErrorByBudgetId[budget.id]"
             role="alert"
-            class="text-sm text-red-500 mt-1"
+            class="text-sm text-error-text mt-1"
           >
             {{ inviteErrorByBudgetId[budget.id] }}
           </p>

@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia';
+import { useCookieConsent } from '~/composables/useCookieConsent';
 
 export const useOnboardingStore = defineStore('onboarding', () => {
+  const { isAllowed } = useCookieConsent();
+
   const hasCompletedOnboarding = ref(false);
   const currentStep = ref(0);
   const isOnboardingActive = ref(false);
@@ -8,6 +11,8 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   // Verificar se o usuário já completou o onboarding
   const checkOnboardingStatus = () => {
     if (import.meta.server) return;
+    // Sem permissão de "funcionalidade" nada é lido nem gravado entre visitas.
+    if (!isAllowed('functionality')) return;
     
     // Verificar localStorage primeiro (mais confiável no cliente)
     const storedValue = localStorage.getItem('onboarding-completed');
@@ -51,6 +56,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   const completeOnboarding = () => {
     isOnboardingActive.value = false;
     hasCompletedOnboarding.value = true;
+    if (!isAllowed('functionality')) return;
     
     // Salvar em localStorage
     if (!import.meta.server) {

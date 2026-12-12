@@ -14,7 +14,7 @@ const transactions = computed(() => transactionsStore.lastTransactions);
 
 const getAmountColor = (transaction: Transaction) => {
   if (transaction.type === TransactionType.EXPENSE) {
-    return "text-red-500";
+    return "text-expense";
   } else if (transaction.type === TransactionType.DEPOSIT) {
     return "text-primary";
   } else if (theme !== "dark" && theme !== "high-contrast") {
@@ -37,12 +37,12 @@ const { formatCurrency } = useFormatCurrency();
 </script>
 
 <template>
-  <ScrollArea class="rounded-md border p-3.5">
-    <CardHeader class="flex flex-row items-center justify-between">
+  <ScrollArea class="rounded-xl border bg-card p-3.5 sm:p-5">
+    <CardHeader class="flex flex-row items-center justify-between gap-2 px-0 pt-0">
       <CardTitle class="font-bold">Últimas Transações</CardTitle>
       <Button variant="outline" class="rounded-full" as-child>
         <NuxtLink to="/transactions" aria-label="Ver todas as transações"
-          >Ver mais</NuxtLink
+          >Ver todas</NuxtLink
         >
       </Button>
     </CardHeader>
