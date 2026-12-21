@@ -35,44 +35,19 @@
 }
 
 /* Apply font size to specific elements for better readability */
-.text-small h1 {
-  font-size: 1.5rem;
-}
-
-.text-medium h1 {
+/* The root size above already scales every rem; these rules must stay size-independent or they compound (and override text-xs/text-sm). */
+.text-small h1, .text-medium h1, .text-large h1 {
   font-size: 1.75rem;
 }
 
-.text-large h1 {
-  font-size: 2rem;
-}
-
-.text-small h2 {
-  font-size: 1.25rem;
-}
-
-.text-medium h2 {
+.text-small h2, .text-medium h2, .text-large h2 {
   font-size: 1.5rem;
 }
 
-.text-large h2 {
-  font-size: 1.75rem;
-}
-
-.text-small p:not([class*="text-"]), .text-small span:not([class*="text-"]), .text-small div:not([class*="text-"]) {
-  font-size: 0.875rem;
-}
-
-.text-medium p:not([class*="text-"]), .text-medium span:not([class*="text-"]), .text-medium div:not([class*="text-"]) {
-  font-size: 1rem;
-}
-
+.text-small p:not([class*="text-"]), .text-small span:not([class*="text-"]), .text-small div:not([class*="text-"]),
+.text-medium p:not([class*="text-"]), .text-medium span:not([class*="text-"]), .text-medium div:not([class*="text-"]),
 .text-large p:not([class*="text-"]), .text-large span:not([class*="text-"]), .text-large div:not([class*="text-"]) {
-  font-size: 1.125rem;
-}
-
-.text-large button, .text-large input, .text-large select, .text-large textarea {
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 /* Respeita a preferência do usuário por menos movimento (ex: animações de gráficos e transições) */
