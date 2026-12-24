@@ -135,7 +135,7 @@ async function handleUnlink() {
     <div v-else class="flex flex-col gap-3">
       <div v-if="actionError" role="alert" class="text-error-text text-sm">{{ actionError }}</div>
 
-      <Button v-if="!linkCode" class="w-fit" :disabled="isGeneratingCode" @click="handleGenerateCode">
+      <Button v-if="!linkCode" class="h-auto min-h-9 w-fit max-w-full whitespace-normal" :disabled="isGeneratingCode" @click="handleGenerateCode">
         {{ isGeneratingCode ? "Gerando..." : "Gerar código de vínculo" }}
       </Button>
 

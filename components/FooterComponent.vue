@@ -11,17 +11,17 @@ const items = [
   { to: "/settings", label: "Configurações", name: "Navegar para Configurações", icon: "lucide:settings" },
 ];
 
-// text-* on the span keeps the global text-size rules from overriding it; hyphens avoid overflow when the text is large.
-const labelClasses = "max-w-full text-center text-xs leading-tight [hyphens:auto]";
+// text-* on the span keeps the global text-size rules from overriding it; wrapping avoids overflow with wide fonts at large sizes.
+const labelClasses = "max-w-full text-center text-xs leading-tight [hyphens:auto] [overflow-wrap:anywhere]";
 
 const itemClasses =
-  "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-xs font-medium text-muted-foreground outline-offset-[-3px] aria-[current=page]:font-bold aria-[current=page]:text-primary aria-[current=page]:after:absolute aria-[current=page]:after:top-0 aria-[current=page]:after:h-1 aria-[current=page]:after:w-10 aria-[current=page]:after:rounded-b aria-[current=page]:after:bg-primary";
+  "relative flex min-h-14 min-w-0 flex-auto flex-col items-center justify-center gap-0.5 px-1 py-1 text-xs font-medium text-muted-foreground outline-offset-[-3px] aria-[current=page]:font-bold aria-[current=page]:text-primary aria-[current=page]:after:absolute aria-[current=page]:after:top-0 aria-[current=page]:after:h-1 aria-[current=page]:after:w-10 aria-[current=page]:after:rounded-b aria-[current=page]:after:bg-primary";
 </script>
 
 <template>
   <nav
     aria-label="Navegação principal"
-    class="sticky bottom-0 z-40 grid grid-cols-[repeat(4,minmax(min-content,1fr))] border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+    class="sticky bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
   >
     <NuxtLink
       v-for="item in items"
@@ -34,7 +34,7 @@ const itemClasses =
       <span :class="labelClasses">{{ item.label }}</span>
     </NuxtLink>
 
-    <Menubar class="h-auto rounded-none border-0 bg-transparent p-0 shadow-none">
+    <Menubar class="h-auto min-w-0 flex-auto rounded-none border-0 bg-transparent p-0 shadow-none">
       <MenubarMenu>
         <MenubarTrigger
           aria-label="Menu do usuário"

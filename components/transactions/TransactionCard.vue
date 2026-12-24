@@ -109,14 +109,14 @@ function handleDeleteTransaction() {
       :aria-controls="`transaction-details-${transaction.id}`"
       @click="toggle"
     >
-      <div class="flex items-center justify-between p-2 mb-5">
+      <div class="flex items-center justify-between gap-2 p-2 mb-5">
         <span
-          class="px-2 py-1 text-sm font-semibold rounded-full bg-secondary text-secondary-foreground"
+          class="shrink-0 px-2 py-1 text-sm font-semibold rounded-full bg-secondary text-secondary-foreground"
         >
           {{ transaction.category }}
         </span>
 
-        <p class="font-semibold">
+        <p class="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">
           {{ transaction.name }}
         </p>
       </div>

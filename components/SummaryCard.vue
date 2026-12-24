@@ -16,13 +16,13 @@ const arrows = { up: "lucide:arrow-up-right", down: "lucide:arrow-down-right", f
   <div
     role="group"
     :aria-label="`${title}: ${ariaValue ?? value}${change && changeDirection !== 'none' ? `. ${change}` : ''}`"
-    class="flex flex-col gap-1 rounded-xl border bg-card p-4"
+    class="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4"
   >
     <div class="flex items-center gap-2 text-sm text-muted-foreground">
-      <Icon :name="icon" class="h-5 w-5 text-primary" aria-hidden="true" />
+      <Icon :name="icon" class="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
       <span>{{ title }}</span>
     </div>
-    <p class="text-2xl font-bold tabular-nums" aria-hidden="true">{{ value }}</p>
+    <p class="text-2xl font-bold tabular-nums [overflow-wrap:anywhere]" aria-hidden="true">{{ value }}</p>
     <p
       v-if="change && changeDirection !== 'none'"
       class="flex items-center gap-1 text-xs text-muted-foreground"

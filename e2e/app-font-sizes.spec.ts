@@ -1,11 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   PHONES,
+  createTransaction,
+  deleteTransactionByName,
   expectNoHorizontalOverflow,
   openTransactionDialog,
   requireSession,
+  searchTransactions,
   seriousViolations,
   startApp,
+  uniqueName,
 } from "./helpers";
 
 requireSession();
@@ -114,4 +118,54 @@ for (const phone of NARROW_PHONES) {
       });
     });
   }
+}
+
+for (const phone of NARROW_PHONES) {
+  test.describe(`smartphone ${phone.name}, OpenDyslexic at large text`, () => {
+    test.use({
+      viewport: { width: phone.width, height: phone.height },
+      hasTouch: true,
+      isMobile: true,
+    });
+
+    test.beforeEach(async ({ page }) => {
+      await startApp(page, { fontSize: "large", fontFamily: "open-dyslexic" });
+    });
+
+    /** Wide content makes the phone grow its layout viewport: the page then scrolls sideways and the sticky nav drifts off screen. */
+    async function expectLayoutFitsScreen(page: Page) {
+      await expectNoHorizontalOverflow(page);
+      expect(await page.evaluate(() => window.innerWidth), "layout viewport width").toBe(phone.width);
+
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const nav = await page.getByRole("navigation", { name: "Navegação principal" }).boundingBox();
+      expect((nav?.y ?? 0) + (nav?.height ?? 0), "bottom nav bottom edge").toBeLessThanOrEqual(phone.height + 1);
+      expect(nav?.y ?? 0, "bottom nav top edge").toBeGreaterThan(phone.height / 2);
+    }
+
+    for (const path of PAGES) {
+      test(`${path}: the page does not scroll sideways and scrolls down to the end`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForTimeout(2500);
+        await expectLayoutFitsScreen(page);
+
+        const scrolled = await page.evaluate(() => window.scrollY);
+        expect(scrolled, "vertical scroll position after scrolling to the end").toBeGreaterThan(0);
+      });
+    }
+
+    test("a long unbroken transaction name wraps instead of widening the page", async ({ page }) => {
+      const name = `${uniqueName("longo")}-${"x".repeat(30)}`;
+      await createTransaction(page, { name });
+      try {
+        await page.goto("/transactions");
+        await searchTransactions(page, name);
+        await expect(page.getByText(name).first()).toBeVisible();
+        await expectLayoutFitsScreen(page);
+      } finally {
+        await deleteTransactionByName(page, name);
+      }
+    });
+  });
 }

@@ -58,10 +58,13 @@ export async function prepare(page: Page, theme: string = "light") {
 }
 
 /** Authenticated pages: all cookies accepted and the tour marked as done (it is tested separately). */
-export async function startApp(page: Page, options: { theme?: string; fontSize?: string } = {}) {
+export async function startApp(
+  page: Page,
+  options: { theme?: string; fontSize?: string; fontFamily?: string } = {}
+) {
   await hideDevtools(page);
   await page.addInitScript(
-    ({ theme, fontSize }) => {
+    ({ theme, fontSize, fontFamily }) => {
       localStorage.setItem(
         "poupa-ai-cookie-consent",
         JSON.stringify({
@@ -74,8 +77,9 @@ export async function startApp(page: Page, options: { theme?: string; fontSize?:
       localStorage.setItem("onboarding-completed", "true");
       if (theme) document.cookie = `theme=${theme}; path=/`;
       if (fontSize) document.cookie = `fontSize=${fontSize}; path=/`;
+      if (fontFamily) document.cookie = `fontFamily=${fontFamily}; path=/`;
     },
-    { theme: options.theme, fontSize: options.fontSize }
+    { theme: options.theme, fontSize: options.fontSize, fontFamily: options.fontFamily }
   );
   // confirm() is used for destructive actions; accept them.
   page.on("dialog", (dialog) => dialog.accept());

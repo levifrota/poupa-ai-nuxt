@@ -237,9 +237,9 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
             <li
               v-for="(email, index) in budget.memberEmails"
               :key="email"
-              class="flex items-center justify-between text-sm"
+              class="flex items-center justify-between gap-2 text-sm"
             >
-              <span>
+              <span class="min-w-0 [overflow-wrap:anywhere]">
                 {{ email }}
                 <span v-if="email === budget.ownerEmail" class="text-muted-foreground">
                   (dono)
@@ -249,6 +249,7 @@ const sharedBudgets = computed(() => sharedBudgetsStore.sharedBudgets);
                 v-if="isOwner(budget) && email !== budget.ownerEmail"
                 size="sm"
                 variant="outline"
+                class="shrink-0"
                 :aria-label="`Remover ${email}`"
                 @click="handleRemoveMember(budget, email, index)"
               >

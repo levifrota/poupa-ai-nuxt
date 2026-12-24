@@ -140,11 +140,11 @@ const isPositive = computed(() => transactionsStore.balance >= 0);
       </p>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3 sm:grid-cols-3">
       <SummaryCard
         v-for="tile in tiles"
         :key="tile.title"
-        class="last:col-span-2 sm:last:col-span-1"
+        class="last:col-[1/-1] sm:last:col-auto"
         :title="tile.title"
         :value="tile.value"
         :aria-value="tile.ariaValue"
